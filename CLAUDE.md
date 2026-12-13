@@ -15,4 +15,6 @@ Retrospectiva anual do GitHub ("Your year, compiled.") em formato de stories.
 - `src/lib/stats` — cálculo das estatísticas (streak, dia favorito, arquétipo...)
 - `src/types` — tipos compartilhados
 - `public` — assets estáticos
-- `docs` — documentação do projeto
+- `docs` — documentação do projeto (identidade visual em `docs/brand.md`)
+- `src/styles/tokens.css` e `src/lib/brand.ts` — tokens de cor, fonte e espaçamento; não usar cores fora deles
+- `public/brand` — logos (gerados por `scripts/generate-brand.mjs`)

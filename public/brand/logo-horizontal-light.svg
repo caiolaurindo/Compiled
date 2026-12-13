@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="377.2" height="70.4" viewBox="0 0 377.2 70.4" role="img" aria-label="Compiled">
+  <title>Compiled</title>
+  <rect x="20.8" y="0" width="8" height="8" rx="1.6" fill="#006d32"/>
+  <rect x="31.2" y="0" width="8" height="8" rx="1.6" fill="#0e4429"/>
+  <rect x="41.6" y="0" width="8" height="8" rx="1.6" fill="#0e4429"/>
+  <rect x="52" y="0" width="8" height="8" rx="1.6" fill="#0e4429"/>
+  <rect x="62.4" y="0" width="8" height="8" rx="1.6" fill="#0e4429"/>
+  <rect x="10.4" y="10.4" width="8" height="8" rx="1.6" fill="#006d32"/>
+  <rect x="20.8" y="10.4" width="8" height="8" rx="1.6" fill="#006d32"/>
+  <rect x="31.2" y="10.4" width="8" height="8" rx="1.6" fill="#0e4429"/>
+  <rect x="41.6" y="10.4" width="8" height="8" rx="1.6" fill="#0e4429"/>
+  <rect x="52" y="10.4" width="8" height="8" rx="1.6" fill="#0e4429"/>
+  <rect x="62.4" y="10.4" width="8" height="8" rx="1.6" fill="#0e4429"/>
+  <rect x="0" y="20.8" width="8" height="8" rx="1.6" fill="#26a641"/>
+  <rect x="10.4" y="20.8" width="8" height="8" rx="1.6" fill="#006d32"/>
+  <rect x="0" y="31.2" width="8" height="8" rx="1.6" fill="#26a641"/>
+  <rect x="10.4" y="31.2" width="8" height="8" rx="1.6" fill="#26a641"/>
+  <rect x="0" y="41.6" width="8" height="8" rx="1.6" fill="#39d353"/>
+  <rect x="10.4" y="41.6" width="8" height="8" rx="1.6" fill="#26a641"/>
+  <rect x="10.4" y="52" width="8" height="8" rx="1.6" fill="#26a641"/>
+  <rect x="20.8" y="52" width="8" height="8" rx="1.6" fill="#39d353"/>
+  <rect x="31.2" y="52" width="8" height="8" rx="1.6" fill="#39d353"/>
+  <rect x="41.6" y="52" width="8" height="8" rx="1.6" fill="#39d353"/>
+  <rect x="52" y="52" width="8" height="8" rx="1.6" fill="#39d353"/>
+  <rect x="62.4" y="52" width="8" height="8" rx="1.6" fill="#39d353"/>
+  <rect x="20.8" y="62.4" width="8" height="8" rx="1.6" fill="#39d353"/>
+  <rect x="31.2" y="62.4" width="8" height="8" rx="1.6" fill="#39d353"/>
+  <rect x="41.6" y="62.4" width="8" height="8" rx="1.6" fill="#39d353"/>
+  <rect x="52" y="62.4" width="8" height="8" rx="1.6" fill="#39d353"/>
+  <rect x="62.4" y="62.4" width="8" height="8" rx="1.6" fill="#39d353"/>
+  <text x="92.4" y="35.2" dominant-baseline="central" font-family="'Space Grotesk', 'Inter', 'Segoe UI', sans-serif" font-weight="700" font-size="64" letter-spacing="-2.5" fill="#0d1117">compiled</text>
+</svg>

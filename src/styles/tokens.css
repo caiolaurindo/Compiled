@@ -1,0 +1,113 @@
+/*
+ * Compiled — design tokens
+ * Fonte única da verdade para cores, tipografia e espaçamentos.
+ * Os valores de cor também estão em src/lib/brand.ts (para uso em JS/SVG).
+ */
+
+:root {
+  /* Base escura */
+  --color-bg: #0d1117;
+  --color-surface: #161b22;
+  --color-surface-raised: #1c2128;
+  --color-border: #30363d;
+
+  /* Texto */
+  --color-text: #e6edf3;
+  --color-text-muted: #8b949e;
+  --color-text-subtle: #6e7681;
+
+  /* Níveis do grid de contribuições (0 = sem atividade, 4 = máximo) */
+  --level-0: #161b22;
+  --level-1: #0e4429;
+  --level-2: #006d32;
+  --level-3: #26a641;
+  --level-4: #39d353;
+
+  /* Papéis */
+  --color-accent: var(--level-4);
+  --color-accent-strong: var(--level-3);
+  --color-on-accent: #04260f; /* texto sobre fundos verdes */
+  --color-on-accent-muted: #0e4429;
+
+  /* Tipografia */
+  --font-display: "Space Grotesk", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", Consolas, monospace;
+
+  --text-xs: 0.75rem;   /* 12px — legendas, posição do slide */
+  --text-sm: 0.875rem;  /* 14px */
+  --text-base: 1rem;    /* 16px */
+  --text-lg: 1.25rem;   /* 20px — frases de apoio */
+  --text-xl: 1.75rem;   /* 28px */
+  --text-2xl: 2.5rem;   /* 40px — títulos de slide */
+  --text-hero: clamp(4rem, 18vw, 7.5rem); /* números gigantes */
+
+  --leading-tight: 1.05;
+  --leading-normal: 1.5;
+  --tracking-tight: -0.04em;
+
+  /* Espaçamento (escala de 4px) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  /* Raios */
+  --radius-cell: 20%; /* quadradinho do grid, proporcional ao tamanho */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 22px;
+
+  /* Grid de contribuições */
+  --cell-size: 12px;
+  --cell-gap: 3px;
+
+  /* Slides (stories) */
+  --slide-ratio: 9 / 16;
+  --slide-padding: var(--space-6);
+
+  /* Movimento */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-base: 300ms;
+  --dur-slide: 600ms;
+}
+
+/* Temas de slide: cada slide usa um */
+.slide-theme-dark {
+  --slide-bg: var(--color-bg);
+  --slide-text: var(--color-text);
+  --slide-muted: var(--color-text-muted);
+  --slide-highlight: var(--level-4);
+}
+
+.slide-theme-green {
+  --slide-bg: var(--level-3);
+  --slide-text: var(--color-on-accent);
+  --slide-muted: var(--color-on-accent-muted);
+  --slide-highlight: var(--color-on-accent);
+}
+
+.slide-theme-neon {
+  --slide-bg: var(--level-4);
+  --slide-text: var(--color-on-accent);
+  --slide-muted: var(--color-on-accent-muted);
+  --slide-highlight: var(--color-on-accent);
+}
+
+.slide-theme-deep {
+  --slide-bg: var(--level-1);
+  --slide-text: var(--color-text);
+  --slide-muted: #9be9a8;
+  --slide-highlight: var(--level-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slide: 0ms;
+  }
+}
