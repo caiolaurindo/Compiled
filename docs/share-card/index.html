@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compiled — card de compartilhamento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/*
+ * Protótipo do card de compartilhamento.
+ * Ideia: tudo no card é feito do mesmo material, o quadradinho do grid de contribuições.
+ * O número, as linguagens, os dias da semana e o próprio ano são células.
+ * Cores e fontes: src/styles/tokens.css (copiadas aqui para o arquivo ser autocontido).
+ */
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --raised: #1c2128;
+  --border: #30363d;
+  --text: #e6edf3;
+  --muted: #8b949e;
+  --subtle: #6e7681;
+  --l0: #161b22;
+  --l1: #0e4429;
+  --l2: #006d32;
+  --l3: #26a641;
+  --l4: #39d353;
+  --on-accent: #04260f;
+  --on-accent-muted: #0e4429;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #010409; color: var(--text); font-family: var(--display); }
+
+/* ---------- moldura de preview (não faz parte da imagem) ---------- */
+.preview {
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center; gap: 20px;
+  padding: 24px 16px 48px;
+}
+.toolbar { display: flex; gap: 6px; font-family: var(--mono); font-size: 13px; }
+.toolbar button {
+  font: inherit; color: var(--muted); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 6px; padding: 8px 14px; cursor: pointer;
+}
+.toolbar button[aria-pressed="true"] { color: var(--text); border-color: var(--l3); }
+.toolbar button:focus-visible { outline: 2px solid var(--l4); outline-offset: 2px; }
+.stage { display: flex; flex-wrap: wrap; gap: 40px; justify-content: center; align-items: flex-start; }
+.frame { position: relative; }
+.frame > .card { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+.frame figcaption { position: absolute; bottom: -26px; left: 0; font-family: var(--mono); font-size: 12px; color: var(--subtle); }
+.stage[data-show="story"] .land-frame, .stage[data-show="land"] .story-frame { display: none; }
+
+/* ---------- o card ---------- */
+.card { background: var(--bg); overflow: hidden; position: relative; font-family: var(--display); }
+.cells { display: grid; }
+.cell { border-radius: 20%; background: var(--l0); }
+.c0 { background: var(--l0); } .c1 { background: var(--l1); } .c2 { background: var(--l2); }
+.c3 { background: var(--l3); } .c4 { background: var(--l4); }
+.cell.void { background: transparent; }
+.num { font-family: var(--mono); font-weight: 700; color: var(--l4); font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--mono); }
+.muted { color: var(--muted); }
+
+/* marca */
+.brand { display: flex; align-items: center; }
+.brand .word { font-weight: 700; letter-spacing: -0.03em; }
+.brand .year { font-family: var(--mono); color: var(--muted); }
+
+/* anotações sobre o grid do ano */
+.year { position: relative; }
+.year .ann { position: absolute; font-family: var(--mono); white-space: nowrap; color: var(--text); }
+.year .ann b { color: var(--l4); font-weight: 700; }
+.year .ring { position: absolute; border: 2px solid var(--text); border-radius: 28%; }
+.year .stem { position: absolute; width: 2px; background: var(--text); }
+.year .bracket { position: absolute; border: 2px solid var(--l4); border-top: 0; }
+.year .monthbar { position: absolute; height: 2px; background: var(--muted); }
+.year .months { position: absolute; left: 0; right: 0; font-family: var(--mono); color: var(--subtle); }
+.year .months span { position: absolute; }
+.year .months span.top { color: var(--text); }
+
+/* linguagens */
+.legend { list-style: none; font-family: var(--mono); }
+.legend li { display: flex; align-items: center; }
+.legend i { display: inline-block; border-radius: 20%; flex: none; }
+.legend .pct { margin-left: auto; color: var(--muted); }
+
+/* rodapé verde */
+.foot { position: absolute; left: 0; right: 0; bottom: 0; background: var(--l4); color: var(--on-accent);
+  display: flex; align-items: center; justify-content: space-between; }
+.foot .url { font-family: var(--mono); font-weight: 700; }
+.foot .cta { font-weight: 700; letter-spacing: -0.02em; }
+
+/* ===== stories 1080×1920 ===== */
+.story { width: 1080px; height: 1920px; padding: 72px 80px 0; }
+.story .brand { gap: 22px; justify-content: space-between; }
+.story .brand .left { display: flex; align-items: center; gap: 20px; }
+.story .brand .word { font-size: 44px; }
+.story .handle { font-family: var(--mono); font-size: 30px; color: var(--muted); }
+.story .hero { margin-top: 76px; }
+.story .hero-sub { display: flex; align-items: baseline; justify-content: space-between; margin-top: 32px; }
+.story .hero-sub .what { font-size: 64px; font-weight: 700; letter-spacing: -0.035em; }
+.story .hero-sub .rate { font-family: var(--mono); font-size: 34px; color: var(--muted); }
+.story .hero-sub .rate b { color: var(--l4); }
+.story .arch { margin-top: 84px; font-size: 96px; font-weight: 700; line-height: 0.98; letter-spacing: -0.045em; }
+.story .arch-why { margin-top: 26px; font-size: 34px; line-height: 1.35; color: var(--muted); max-width: 800px; }
+.story .arch-why b { color: var(--text); font-weight: 500; }
+.story .year { margin-top: 80px; height: 200px; }
+.story .langs { margin-top: 68px; }
+.story .legend { display: flex; gap: 34px; margin-top: 18px; font-size: 24px; }
+.story .legend li { gap: 12px; }
+.story .legend i { width: 18px; height: 18px; }
+.story .legend .pct { margin-left: 10px; }
+.story .facts { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 30px 48px; margin-top: 56px; }
+.story .facts li { display: flex; flex-direction: column; gap: 6px; }
+.story .facts .num { font-size: 52px; letter-spacing: -0.03em; line-height: 1; }
+.story .facts .num s { text-decoration: none; color: var(--muted); }
+.story .facts .lbl { font-size: 28px; color: var(--muted); line-height: 1.25; }
+.story .facts .lbl b { color: var(--text); font-weight: 500; }
+.story .foot { height: 150px; padding: 0 80px; }
+.story .foot .url { font-size: 34px; }
+.story .foot .cta { font-size: 44px; }
+
+/* ===== paisagem 1200×630 ===== */
+.land { width: 1200px; height: 630px; padding: 44px 56px 0; }
+.land .brand { gap: 14px; justify-content: space-between; }
+.land .brand .left { display: flex; align-items: center; gap: 14px; }
+.land .brand .word { font-size: 26px; }
+.land .brand .year { font-size: 20px; }
+.land .handle { font-family: var(--mono); font-size: 18px; color: var(--muted); }
+.land .top { display: grid; grid-template-columns: auto 1fr 330px; gap: 40px; margin-top: 34px; align-items: start; }
+.land .what { font-size: 30px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; }
+.land .rate { font-family: var(--mono); font-size: 18px; color: var(--muted); margin-top: 8px; }
+.land .rate b { color: var(--l4); }
+.land .arch { font-size: 40px; font-weight: 700; line-height: 1; letter-spacing: -0.04em; margin-top: 22px; }
+.land .facts { list-style: none; }
+.land .facts li { display: grid; grid-template-columns: 148px 1fr; align-items: baseline; padding: 3px 0; }
+.land .facts .num { font-size: 22px; letter-spacing: -0.02em; }
+.land .facts .num s { text-decoration: none; color: var(--muted); }
+.land .facts .lbl { font-size: 15px; color: var(--muted); }
+.land .facts .lbl b { color: var(--text); font-weight: 500; }
+.land .langbar { margin-top: 14px; }
+.land .langkey { font-family: var(--mono); font-size: 13px; color: var(--muted); margin-top: 8px; display: flex; gap: 12px; white-space: nowrap; }
+.land .langkey span { display: flex; align-items: center; gap: 6px; }
+.land .langkey i { width: 10px; height: 10px; border-radius: 20%; display: inline-block; }
+.land .year { margin-top: 34px; height: 150px; }
+.land .foot { height: 64px; padding: 0 56px; }
+.land .foot .url { font-size: 18px; }
+.land .foot .cta { font-size: 22px; }
+</style>
+</head>
+<body>
+<main class="preview">
+  <div class="toolbar" role="group" aria-label="Formato">
+    <button type="button" data-show="both" aria-pressed="true">os dois</button>
+    <button type="button" data-show="story" aria-pressed="false">stories 1080×1920</button>
+    <button type="button" data-show="land" aria-pressed="false">paisagem 1200×630</button>
+  </div>
+  <div class="stage" data-show="both">
+    <figure class="frame story-frame"><div class="card story" id="story"></div><figcaption>stories 1080×1920</figcaption></figure>
+    <figure class="frame land-frame"><div class="card land" id="land"></div><figcaption>paisagem 1200×630</figcaption></figure>
+  </div>
+</main>
+
+<script>
+/* ================= dados de exemplo ================= */
+const DATA = {
+  user: "caiolaurindo",
+  year: 2026,
+  commits: 594,
+  perDay: "1,6",
+  archetype: ["O arquiteto de", "segunda-feira."],
+  streak: 13,
+  prs: 14, reviews: 6,
+  added: "+48k", removed: "−19k",
+  repos: 9,
+  peakHour: "22h",
+  topMonth: 9, // outubro (0-based)
+  peakDay: { m: 9, d: 14, count: 23 },
+  streakRange: [[9, 5], [9, 17]], // 5/out a 17/out
+  langs: [["TypeScript", 62, 4], ["JavaScript", 18, 3], ["CSS", 11, 2], ["Python", 9, 1]],
+  url: "compiled.app/caiolaurindo",
+};
+const MONTHS = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+
+/* ================= grid do ano (gerado, determinístico) ================= */
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function buildYear() {
+  const r = rng(2026);
+  const days = [];
+  const start = new Date(Date.UTC(DATA.year, 0, 1));
+  for (let i = 0; i < 365; i++) {
+    const dt = new Date(start.getTime() + i * 864e5);
+    const m = dt.getUTCMonth(), dow = (dt.getUTCDay() + 6) % 7; // 0 = segunda
+    let p = 0.34 + (dow === 0 ? 0.36 : 0) + (dow >= 5 ? -0.14 : 0) + (m === 9 ? 0.3 : 0) + (m === 8 || m === 10 ? 0.12 : 0) + (m === 0 || m === 6 ? -0.1 : 0);
+    let c = 0;
+    if (r() < p) c = 1 + Math.floor(r() * r() * (dow === 0 ? 9 : 6) * (m === 9 ? 1.6 : 1));
+    days.push({ dt, m, d: dt.getUTCDate(), dow, c, i });
+  }
+  const at = (m, d) => days.find(x => x.m === m && x.d === d);
+  const [s0, s1] = DATA.streakRange.map(([m, d]) => at(m, d).i);
+  for (let i = s0; i <= s1; i++) days[i].c = Math.max(days[i].c, 2);
+  days[s0 - 1].c = 0; days[s1 + 1].c = 0;
+  // nenhuma outra sequência passa de 12 dias
+  let run = 0;
+  for (const x of days) { if (x.i >= s0 && x.i <= s1) { run = 0; continue; } run = x.c ? run + 1 : 0; if (run > 11) { x.c = 0; run = 0; } }
+  const peak = at(DATA.peakDay.m, DATA.peakDay.d); peak.c = DATA.peakDay.count;
+  // ajusta o total para bater exatamente
+  const pool = days.filter(x => x !== peak && x.c > 0);
+  let total = days.reduce((a, x) => a + x.c, 0), k = 0;
+  while (total !== DATA.commits && k++ < 20000) {
+    const x = pool[Math.floor(r() * pool.length)];
+    const w = x.dow === 0 || x.m === 9;
+    if (total < DATA.commits && x.c < 16 && (w || r() < 0.5)) { x.c++; total++; }
+    else if (total > DATA.commits && x.c > (x.i >= s0 && x.i <= s1 ? 2 : 1) && (!w || r() < 0.3)) { x.c--; total--; }
+  }
+  for (const x of days) x.lv = x.c === 0 ? 0 : x.c <= 2 ? 1 : x.c <= 4 ? 2 : x.c <= 8 ? 3 : 4;
+  return { days, peak, s0, s1 };
+}
+const YEAR = buildYear();
+
+/* ================= peças feitas de células ================= */
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+
+function cellGrid(cols, rows, size, gap, levelAt) {
+  const g = el("div", "cells");
+  g.style.gridTemplateColumns = `repeat(${cols}, ${size}px)`;
+  g.style.gridTemplateRows = `repeat(${rows}, ${size}px)`;
+  g.style.gap = `${gap}px`;
+  g.style.gridAutoFlow = "column";
+  for (let c = 0; c < cols; c++) for (let rr = 0; rr < rows; rr++) {
+    const lv = levelAt(c, rr);
+    g.appendChild(el("i", "cell " + (lv === null ? "void" : "c" + lv)));
+  }
+  return g;
+}
+
+/* o símbolo: o C de src/lib/brand.ts */
+const LOGO = ["..21111", ".221111", "32.....", "33.....", "43.....", ".344444", "..44444"];
+const logo = (size, gap) => cellGrid(7, 7, size, gap, (c, r) => LOGO[r][c] === "." ? null : +LOGO[r][c]);
+
+/* número em pixels 5×7, desenhado nas células do grid */
+const GLYPHS = {
+  "5": ["11111","10000","11110","00001","00001","10001","01110"],
+  "9": ["01110","10001","10001","01111","00001","00010","01100"],
+  "4": ["00010","00110","01010","10010","11111","00010","00010"],
+};
+function pixelNumber(str, size, gap) {
+  const cols = []; [...str].forEach((ch, i) => { if (i) cols.push(null); for (let c = 0; c < 5; c++) cols.push([ch, c]); });
+  const total = cols.length;
+  return cellGrid(total, 7, size, gap, (c, r) => {
+    const col = cols[c];
+    if (!col) return 0;
+    const on = GLYPHS[col[0]][r][col[1]] === "1";
+    if (!on) return 0;
+    // acende da esquerda para a direita, como o símbolo: o número "compilando"
+    const t = (c + (6 - r) * 0.35) / (total + 2);
+    return t < 0.16 ? 2 : t < 0.42 ? 3 : 4;
+  });
+}
+
+/* grid do ano 53×7 (linhas: segunda a domingo) com anotações */
+function yearGrid(o) {
+  const { size, gap, font, annTop, monthsBelow } = o;
+  const step = size + gap;
+  const first = YEAR.days[0].dow; // 2026 começa numa quinta
+  const pos = i => ({ c: Math.floor((i + first) / 7), r: (i + first) % 7 });
+  const wrap = el("div", "year");
+  const grid = cellGrid(53, 7, size, gap, (c, r) => { const i = c * 7 + r - first; return i < 0 || i >= 365 ? null : YEAR.days[i].lv; });
+  grid.style.position = "absolute"; grid.style.top = annTop + "px";
+  wrap.appendChild(grid);
+  const H = 7 * step - gap;
+
+  // pico: anel na célula + haste até o rótulo
+  const p = pos(YEAR.peak.i);
+  const ring = el("div", "ring"); const pad = Math.max(3, size * 0.28);
+  Object.assign(ring.style, { left: p.c * step - pad + "px", top: annTop + p.r * step - pad + "px", width: size + pad * 2 + "px", height: size + pad * 2 + "px" });
+  const stemTop = 0.95 * font + 6;
+  const stem = el("div", "stem");
+  Object.assign(stem.style, { left: p.c * step + size / 2 - 1 + "px", top: stemTop + "px", height: annTop + p.r * step - pad - stemTop + "px" });
+  const lab = el("div", "ann", `<b>${DATA.peakDay.count} commits</b> em ${DATA.peakDay.d}/out, o dia mais forte`);
+  Object.assign(lab.style, { right: 53 * step - gap - (p.c * step + size) + "px", top: "0px", fontSize: font + "px" });
+  wrap.append(ring, stem, lab);
+
+  // sequência: colchete sob as semanas da sequência
+  const a = pos(YEAR.s0), b = pos(YEAR.s1);
+  const br = el("div", "bracket");
+  const bTop = annTop + H + Math.max(8, size * 0.6);
+  Object.assign(br.style, { left: a.c * step + "px", width: (b.c - a.c + 1) * step - gap + "px", top: bTop + "px", height: Math.max(8, size * 0.6) + "px" });
+  const sl = el("div", "ann", `<b>${DATA.streak} dias</b> seguidos`);
+  Object.assign(sl.style, { right: 53 * step - gap - ((b.c + 1) * step - gap) + "px", top: bTop + Math.max(8, size * 0.6) + 8 + "px", fontSize: font + "px" });
+  wrap.append(br, sl);
+
+  // meses
+  if (monthsBelow) {
+    const ms = el("div", "months"); ms.style.top = bTop + "px"; ms.style.fontSize = font * 0.85 + "px";
+    [0, 3, 6].forEach(m => {
+      const i = YEAR.days.findIndex(x => x.m === m && x.d === 1);
+      const s = el("span", "", MONTHS[m]); s.style.left = pos(i).c * step + "px"; ms.appendChild(s);
+    });
+    wrap.appendChild(ms);
+  }
+  return wrap;
+}
+
+function langWaffle(size, gap) {
+  // 10×10: cada célula é 1%
+  const flat = []; DATA.langs.forEach(([, pct, lv]) => { for (let i = 0; i < pct; i++) flat.push(lv); });
+  const g = cellGrid(10, 10, size, gap, (c, r) => flat[r * 10 + c]);
+  g.style.gridAutoFlow = "row";
+  g.innerHTML = ""; flat.forEach(lv => g.appendChild(el("i", "cell c" + lv)));
+  return g;
+}
+/* faixa de linguagens: 25×4 células, cada uma é 1% */
+function langStrip(cols, rows, size, gap) {
+  const flat = []; DATA.langs.forEach(([, pct, lv]) => { for (let i = 0; i < pct; i++) flat.push(lv); });
+  return cellGrid(cols, rows, size, gap, (c, r) => flat[c * rows + r]);
+}
+function langBar(size, gap, n) {
+  const flat = []; DATA.langs.forEach(([, pct, lv]) => { const k = Math.round(pct * n / 100); for (let i = 0; i < k; i++) flat.push(lv); });
+  while (flat.length > n) flat.pop();
+  return cellGrid(n, 1, size, gap, c => flat[c] ?? 1);
+}
+const legend = () => { const ul = el("ul", "legend"); DATA.langs.forEach(([n, pct, lv]) => ul.appendChild(el("li", "", `<i class="c${lv}"></i>${n}<span class="pct">${pct}%</span>`))); return ul; };
+
+function facts() {
+  const ul = el("ul", "facts");
+  [
+    [`${DATA.prs}`, `PRs merged, <b>+${DATA.reviews} reviews</b>`],
+    [`${DATA.added}<s> ${DATA.removed}</s>`, `linhas de código`],
+    [`${DATA.repos}`, `repositórios`],
+    [DATA.peakHour, `horário de pico. <b>Coruja.</b>`],
+  ].forEach(([n, l]) => ul.appendChild(el("li", "", `<span class="num">${n}</span><span class="lbl">${l}</span>`)));
+  return ul;
+}
+function brandRow(cell, gap) {
+  const row = el("div", "brand"); const left = el("div", "left");
+  left.append(logo(cell, gap), el("span", "word", "compiled"));
+  row.append(left, el("span", "handle", "@" + DATA.user));
+  return row;
+}
+const foot = () => el("div", "foot", `<span class="url">${DATA.url}</span><span class="cta">gere o seu →</span>`);
+
+/* ================= montagem ================= */
+const story = document.getElementById("story");
+story.append(brandRow(7, 2));
+const hero = el("div", "hero"); hero.append(pixelNumber(String(DATA.commits), 40, 7)); story.append(hero);
+story.append(el("div", "hero-sub", `<span class="what">commits em ${DATA.year}</span><span class="rate"><b>${DATA.perDay}</b> por dia</span>`));
+story.append(el("div", "arch", DATA.archetype.join("<br>")));
+story.append(el("p", "arch-why", `Segunda é o seu dia mais forte. <b>Outubro</b>, o mês em que tudo compilou.`));
+story.append(yearGrid({ size: 14, gap: 3.67, font: 24, annTop: 60, monthsBelow: false }));
+const langs = el("div", "langs"); langs.append(langStrip(50, 2, 14, 4.37), legend());
+story.append(langs, facts(), foot());
+
+const land = document.getElementById("land");
+land.append(brandRow(4, 1));
+const ltop = el("div", "top");
+const lh = el("div"); lh.append(pixelNumber(String(DATA.commits), 15, 3));
+const lt = el("div", "", `<div class="what">commits<br>em ${DATA.year}</div><div class="rate"><b>${DATA.perDay}</b> por dia</div><div class="arch">${DATA.archetype.join("<br>")}</div>`);
+const lr = el("div"); const lf = facts(); lf.lastChild.remove(); lr.append(lf);
+const lb = el("div", "langbar"); lb.append(langBar(10.2, 3, 25)); lr.append(lb);
+lr.append(el("div", "langkey", DATA.langs.map(([n, p, lv]) => `<span><i class="c${lv}"></i>${n === "JavaScript" ? "JS" : n === "TypeScript" ? "TS" : n} ${p}%</span>`).join("")));
+ltop.append(lh, lt, lr);
+land.append(ltop, yearGrid({ size: 14.5, gap: 5.85, font: 15, annTop: 30, monthsBelow: false }), foot());
+
+/* ================= escala do preview ================= */
+const stage = document.querySelector(".stage");
+function fit() {
+  const both = stage.dataset.show === "both";
+  const availH = window.innerHeight - 110, availW = Math.min(window.innerWidth - 32, 1600);
+  [[".story-frame", 1080, 1920], [".land-frame", 1200, 630]].forEach(([sel, w, h]) => {
+    const f = document.querySelector(sel);
+    let s = Math.min(availH / h, (both ? availW * (w === 1080 ? 0.32 : 0.62) : availW) / w, 1);
+    f.style.width = w * s + "px"; f.style.height = h * s + "px";
+    f.querySelector(".card").style.transform = `scale(${s})`;
+  });
+}
+document.querySelectorAll(".toolbar button").forEach(b => b.addEventListener("click", () => {
+  stage.dataset.show = b.dataset.show;
+  document.querySelectorAll(".toolbar button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  fit();
+}));
+window.addEventListener("resize", fit);
+document.fonts.ready.then(fit); fit();
+
+/* conferência dos dados gerados */
+const byDow = [0,0,0,0,0,0,0], byMonth = Array(12).fill(0);
+YEAR.days.forEach(x => { byDow[x.dow] += x.c; byMonth[x.m] += x.c; });
+let best = 0, cur = 0; YEAR.days.forEach(x => { cur = x.c ? cur + 1 : 0; best = Math.max(best, cur); });
+console.log("total", YEAR.days.reduce((a, x) => a + x.c, 0), "dow", byDow, "month", byMonth, "maxDay", Math.max(...YEAR.days.map(x => x.c)), "streak", best);
+</script>
+</body>
+</html>
