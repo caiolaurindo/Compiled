@@ -1,0 +1,278 @@
+/**
+ * Card de compartilhamento, nos formatos stories (1080×1920) e paisagem (1200×630).
+ *
+ * Feito só com flexbox, posição absoluta e estilos inline para funcionar igual
+ * no navegador e na geração de imagem (next/og). Não use grid nem classes aqui.
+ */
+import type { CSSProperties, ReactNode } from "react";
+import type { YearStats } from "@/types/stats";
+import { colors, levels, logoPattern } from "@/lib/brand";
+import { pixelMatrix, logoMatrix } from "@/lib/cells/glyphs";
+import { yearLayout } from "@/lib/cells/year";
+import { MONTHS, WEEKDAYS_SHORT, compact, decimal, hourNickname, shortDate } from "@/lib/stats/labels";
+
+export type CardFormat = "story" | "landscape";
+export const CARD_SIZE: Record<CardFormat, { width: number; height: number }> = {
+  story: { width: 1080, height: 1920 },
+  landscape: { width: 1200, height: 630 },
+};
+
+const DISPLAY = "Space Grotesk";
+const MONO = "JetBrains Mono";
+
+/* ---------- peças de células ---------- */
+
+function Matrix({ rows, size, gap, radius = 0.2 }: { rows: number[][]; size: number; gap: number; radius?: number }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap }}>
+      {rows.map((row, r) => (
+        <div key={r} style={{ display: "flex", gap }}>
+          {row.map((lv, c) => (
+            <div key={c} style={{ width: size, height: size, borderRadius: size * radius, background: lv < 0 ? "transparent" : levels[lv] }} />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const Logo = ({ size, gap }: { size: number; gap: number }) => <Matrix rows={logoMatrix(logoPattern)} size={size} gap={gap} />;
+
+function Strip({ stats, cols, rows, size, gap }: { stats: YearStats; cols: number; rows: number; size: number; gap: number }) {
+  // Cada célula é uma fração igual; preenche coluna a coluna.
+  const n = cols * rows;
+  const flat: number[] = [];
+  stats.languages.forEach((l, i) => {
+    const k = Math.round((l.percent * n) / 100);
+    for (let j = 0; j < k; j++) flat.push(4 - i);
+  });
+  while (flat.length < n) flat.push(flat[flat.length - 1] ?? 1);
+  flat.length = n;
+  const matrix = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => flat[c * rows + r]));
+  return <Matrix rows={matrix} size={size} gap={gap} />;
+}
+
+/** Grid do ano com o pico circulado e a maior sequência marcada. */
+function YearGrid({ stats, size, width, font, top, height }: { stats: YearStats; size: number; width: number; font: number; top: number; height: number }) {
+  const { weeks, pos, levelAt, indexOf } = yearLayout(stats.calendar);
+  const gap = (width - size * weeks) / (weeks - 1);
+  const step = size + gap;
+  const gridH = 7 * step - gap;
+  const matrix = Array.from({ length: 7 }, (_, r) => Array.from({ length: weeks }, (_, c) => levelAt(c, r) ?? -1));
+  const marks: ReactNode[] = [];
+  const charW = font * 0.6;
+
+  /** Rótulo alinhado à direita de x, ou à esquerda se não couber. */
+  const label = (key: string, x: number, y: number, parts: [string, boolean][]) => {
+    const w = parts.reduce((a, [t]) => a + t.length, 0) * charW;
+    const style: CSSProperties = { position: "absolute", top: y, display: "flex", fontFamily: MONO, fontSize: font, color: colors.text, whiteSpace: "pre" };
+    if (x - w < 0) style.left = Math.max(0, x - size); else style.right = width - x;
+    return (
+      <div key={key} style={style}>
+        {parts.map(([t, strong], i) => (
+          <span key={i} style={{ color: strong ? levels[4] : colors.text, fontWeight: strong ? 700 : 400 }}>{t}</span>
+        ))}
+      </div>
+    );
+  };
+
+  if (stats.peakDay) {
+    const p = pos(indexOf(stats.peakDay.date));
+    const pad = Math.max(3, size * 0.28);
+    const x = p.col * step, y = top + p.row * step;
+    const stemTop = font * 1.2 + 4;
+    marks.push(
+      <div key="ring" style={{ position: "absolute", left: x - pad, top: y - pad, width: size + pad * 2, height: size + pad * 2, border: `2px solid ${colors.text}`, borderRadius: (size + pad * 2) * 0.28 }} />,
+      <div key="stem" style={{ position: "absolute", left: x + size / 2 - 1, top: stemTop, width: 2, height: Math.max(0, y - pad - stemTop), background: colors.text }} />,
+      label("peak", x + size, 0, [[`${stats.peakDay.count} commits`, true], [` em ${shortDate(stats.peakDay.date)}, o dia mais forte`, false]]),
+    );
+  }
+  if (stats.longestStreak && stats.longestStreak.length > 1) {
+    const a = pos(indexOf(stats.longestStreak.start)), b = pos(indexOf(stats.longestStreak.end));
+    const bTop = top + gridH + Math.max(8, size * 0.6);
+    const bH = Math.max(8, size * 0.6);
+    const right = (b.col + 1) * step - gap;
+    marks.push(
+      <div key="bracket" style={{ position: "absolute", left: a.col * step, top: bTop, width: right - a.col * step, height: bH, borderLeft: `2px solid ${levels[4]}`, borderRight: `2px solid ${levels[4]}`, borderBottom: `2px solid ${levels[4]}` }} />,
+      label("streak", right, bTop + bH + 8, [[`${stats.longestStreak.length} dias`, true], [" seguidos", false]]),
+    );
+  }
+
+  return (
+    <div style={{ position: "relative", display: "flex", width, height }}>
+      <div style={{ position: "absolute", top, left: 0, display: "flex" }}>
+        <Matrix rows={matrix} size={size} gap={gap} />
+      </div>
+      {marks}
+    </div>
+  );
+}
+
+/* ---------- textos ---------- */
+
+function factsFor(stats: YearStats, max: number) {
+  const out: { num: ReactNode; label: ReactNode }[] = [];
+  const strong = (t: string) => <span style={{ color: colors.text, fontWeight: 500 }}>{t}</span>;
+  if (stats.prsMerged > 0)
+    out.push({ num: String(stats.prsMerged), label: <>PRs merged{stats.reviews > 0 ? <>, {strong(`+${stats.reviews} reviews`)}</> : null}</> });
+  else if (stats.reviews > 0) out.push({ num: String(stats.reviews), label: "reviews de PRs" });
+  if (stats.linesAdded > 0)
+    out.push({
+      num: <>{`+${compact(stats.linesAdded)}`}{stats.linesRemoved > 0 ? <span style={{ color: colors.textMuted }}>{` −${compact(stats.linesRemoved)}`}</span> : null}</>,
+      label: "linhas de código",
+    });
+  if (stats.repos > 0) out.push({ num: String(stats.repos), label: stats.repos === 1 ? "repositório" : "repositórios" });
+  if (stats.peakHour !== null) out.push({ num: `${stats.peakHour}h`, label: <>horário de pico. {strong(capitalize(hourNickname(stats.peakHour)) + ".")}</> });
+  return out.slice(0, max);
+}
+
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+function why(stats: YearStats): string {
+  const parts: string[] = [];
+  if (stats.favoriteWeekday !== null) parts.push(`${capitalize(WEEKDAYS_SHORT[stats.favoriteWeekday])} é o seu dia mais forte.`);
+  if (stats.topMonth) parts.push(`${capitalize(MONTHS[stats.topMonth.month])}, o mês em que tudo compilou.`);
+  return parts.join(" ");
+}
+
+function Legend({ stats, font, cell, gap, short }: { stats: YearStats; font: number; cell: number; gap: number; short?: boolean }) {
+  const abbr: Record<string, string> = { TypeScript: "TS", JavaScript: "JS" };
+  return (
+    <div style={{ display: "flex", gap, fontFamily: MONO, fontSize: font, color: colors.text }}>
+      {stats.languages.map((l, i) => (
+        <div key={l.name} style={{ display: "flex", alignItems: "center", gap: cell * 0.6, whiteSpace: "pre" }}>
+          <div style={{ width: cell, height: cell, borderRadius: cell * 0.2, background: levels[4 - i] }} />
+          <span>{short ? abbr[l.name] ?? l.name : l.name}</span>
+          <span style={{ color: colors.textMuted }}>{` ${l.percent}%`}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Footer({ url, height, padX, urlSize, ctaSize }: { url: string; height: number; padX: number; urlSize: number; ctaSize: number }) {
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height, padding: `0 ${padX}px`, background: levels[4], color: colors.onAccent, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+      <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: urlSize }}>{url}</span>
+      <span style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: ctaSize, letterSpacing: "-0.02em" }}>gere o seu →</span>
+    </div>
+  );
+}
+
+function pixelCell(value: number, maxWidth: number, ideal: number, gapRatio: number) {
+  const cols = String(value).length * 6 - 1;
+  const step = Math.min(ideal * (1 + gapRatio), maxWidth / cols);
+  return { size: step / (1 + gapRatio), gap: (step / (1 + gapRatio)) * gapRatio };
+}
+
+/* ---------- formatos ---------- */
+
+function Story({ stats, url }: { stats: YearStats; url: string }) {
+  const W = 1080, PAD = 80, inner = W - PAD * 2;
+  const px = pixelCell(stats.commits, inner, 40, 0.175);
+  const facts = factsFor(stats, 4);
+  return (
+    <div style={{ width: W, height: 1920, display: "flex", flexDirection: "column", position: "relative", background: colors.bg, color: colors.text, fontFamily: DISPLAY, padding: `72px ${PAD}px 0` }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+          <Logo size={7} gap={2} />
+          <span style={{ fontSize: 44, fontWeight: 700, letterSpacing: "-0.03em" }}>compiled</span>
+        </div>
+        <span style={{ fontFamily: MONO, fontSize: 30, color: colors.textMuted }}>@{stats.login}</span>
+      </div>
+
+      <div style={{ display: "flex", marginTop: 76 }}>
+        <Matrix rows={pixelMatrix(stats.commits)} size={px.size} gap={px.gap} />
+      </div>
+      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginTop: 32 }}>
+        <span style={{ fontSize: 64, fontWeight: 700, letterSpacing: "-0.035em" }}>commits em {stats.year}</span>
+        <div style={{ display: "flex", fontFamily: MONO, fontSize: 34, color: colors.textMuted, whiteSpace: "pre" }}>
+          <span style={{ color: levels[4], fontWeight: 700 }}>{decimal(stats.perDay)}</span>
+          <span> por dia</span>
+        </div>
+      </div>
+
+      <div style={{ display: "flex", marginTop: 84, fontSize: 96, fontWeight: 700, lineHeight: 0.98, letterSpacing: "-0.045em" }}>{stats.archetype.title}.</div>
+      <div style={{ display: "flex", marginTop: 26, fontSize: 34, lineHeight: 1.35, color: colors.textMuted, maxWidth: 800 }}>{why(stats)}</div>
+
+      {stats.commits > 0 && (
+        <div style={{ display: "flex", marginTop: 80 }}>
+          <YearGrid stats={stats} size={14} width={inner} font={24} top={60} height={200} />
+        </div>
+      )}
+
+      {stats.languages.length > 0 && (
+        <div style={{ display: "flex", flexDirection: "column", marginTop: 68, gap: 18 }}>
+          <Strip stats={stats} cols={50} rows={2} size={14} gap={(inner - 14 * 50) / 49} />
+          <Legend stats={stats} font={24} cell={18} gap={34} />
+        </div>
+      )}
+
+      <div style={{ display: "flex", flexWrap: "wrap", marginTop: 56, rowGap: 30 }}>
+        {facts.map((f, i) => (
+          <div key={i} style={{ display: "flex", flexDirection: "column", width: inner / 2, gap: 6 }}>
+            <div style={{ display: "flex", fontFamily: MONO, fontWeight: 700, fontSize: 52, color: levels[4], letterSpacing: "-0.03em", lineHeight: 1, whiteSpace: "pre" }}>{f.num}</div>
+            <div style={{ display: "flex", fontSize: 28, color: colors.textMuted, lineHeight: 1.25, whiteSpace: "pre" }}>{f.label}</div>
+          </div>
+        ))}
+      </div>
+
+      <Footer url={url} height={150} padX={PAD} urlSize={34} ctaSize={44} />
+    </div>
+  );
+}
+
+function Landscape({ stats, url }: { stats: YearStats; url: string }) {
+  const W = 1200, PAD = 56, inner = W - PAD * 2;
+  const px = pixelCell(stats.commits, 340, 15, 0.2);
+  const facts = factsFor(stats, 3);
+  return (
+    <div style={{ width: W, height: 630, display: "flex", flexDirection: "column", position: "relative", background: colors.bg, color: colors.text, fontFamily: DISPLAY, padding: `44px ${PAD}px 0` }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          <Logo size={4} gap={1} />
+          <span style={{ fontSize: 26, fontWeight: 700, letterSpacing: "-0.03em" }}>compiled</span>
+        </div>
+        <span style={{ fontFamily: MONO, fontSize: 18, color: colors.textMuted }}>@{stats.login}</span>
+      </div>
+
+      <div style={{ display: "flex", gap: 40, marginTop: 34 }}>
+        <Matrix rows={pixelMatrix(stats.commits)} size={px.size} gap={px.gap} />
+        <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+          <span style={{ fontSize: 30, fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1.05 }}>commits em {stats.year}</span>
+          <div style={{ display: "flex", fontFamily: MONO, fontSize: 18, color: colors.textMuted, marginTop: 8, whiteSpace: "pre" }}>
+            <span style={{ color: levels[4], fontWeight: 700 }}>{decimal(stats.perDay)}</span>
+            <span> por dia</span>
+          </div>
+          <div style={{ display: "flex", fontSize: 40, fontWeight: 700, lineHeight: 1, letterSpacing: "-0.04em", marginTop: 22 }}>{stats.archetype.title}.</div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", width: 330 }}>
+          {facts.map((f, i) => (
+            <div key={i} style={{ display: "flex", alignItems: "baseline", padding: "3px 0" }}>
+              <div style={{ display: "flex", width: 148, fontFamily: MONO, fontWeight: 700, fontSize: 22, color: levels[4], whiteSpace: "pre" }}>{f.num}</div>
+              <div style={{ display: "flex", fontSize: 15, color: colors.textMuted, whiteSpace: "pre" }}>{f.label}</div>
+            </div>
+          ))}
+          {stats.languages.length > 0 && (
+            <div style={{ display: "flex", flexDirection: "column", marginTop: 14, gap: 8 }}>
+              <Strip stats={stats} cols={25} rows={1} size={10.2} gap={3} />
+              <Legend stats={stats} font={13} cell={10} gap={12} short />
+            </div>
+          )}
+        </div>
+      </div>
+
+      {stats.commits > 0 && (
+        <div style={{ display: "flex", marginTop: 34 }}>
+          <YearGrid stats={stats} size={14.5} width={inner} font={15} top={30} height={150} />
+        </div>
+      )}
+
+      <Footer url={url} height={64} padX={PAD} urlSize={18} ctaSize={22} />
+    </div>
+  );
+}
+
+export function ShareCard({ stats, format, url }: { stats: YearStats; format: CardFormat; url: string }) {
+  return format === "story" ? <Story stats={stats} url={url} /> : <Landscape stats={stats} url={url} />;
+}
