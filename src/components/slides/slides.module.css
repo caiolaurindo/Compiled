@@ -1,0 +1,298 @@
+/*
+ * Telas da retrospectiva. Medidas em cqw/cqh: o palco (StoryPlayer) é um container,
+ * então tudo escala junto com o tamanho do story.
+ */
+.slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 15cqw 7.5cqw 9cqw;
+  background: var(--slide-bg);
+  color: var(--slide-text);
+  overflow: hidden;
+}
+
+/* Paletas das células por tema: no verde, as células acesas são o verde-escuro do texto. */
+.dark,
+.deep {
+  --cell-0: var(--level-0);
+}
+.deep {
+  --cell-0: var(--color-bg);
+}
+.green {
+  --cell-0: var(--level-4);
+  --cell-1: var(--level-2);
+  --cell-2: var(--level-1);
+  --cell-3: var(--color-on-accent);
+  --cell-4: var(--color-on-accent);
+}
+.neon {
+  --cell-0: var(--level-3);
+  --cell-1: var(--level-2);
+  --cell-2: var(--level-1);
+  --cell-3: var(--color-on-accent);
+  --cell-4: var(--color-on-accent);
+}
+
+.lead {
+  font-size: 5.2cqw;
+  line-height: 1.25;
+  color: var(--slide-muted);
+  max-width: 32ch;
+}
+.lead b {
+  color: var(--slide-text);
+  font-weight: 500;
+}
+
+.title {
+  font-size: 10.5cqw;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.huge {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 34cqw;
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  color: var(--slide-highlight);
+  font-variant-numeric: tabular-nums;
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--slide-highlight);
+  font-variant-numeric: tabular-nums;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4cqw;
+}
+
+/* ----- abertura ----- */
+.intro {
+  justify-content: center;
+  gap: 9cqw;
+}
+.introTitle {
+  font-size: 15cqw;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+.hint {
+  font-family: var(--font-mono);
+  font-size: 3.4cqw;
+  color: var(--slide-muted);
+}
+
+/* ----- grid vertical do ano ----- */
+.yearWrap {
+  position: relative;
+  flex: 1;
+  margin-top: 6cqw;
+  --step: min(1.2cqh, 2.9cqw);
+}
+.yearGrid {
+  position: absolute;
+  top: 0;
+  left: 11cqw;
+}
+.month {
+  position: absolute;
+  left: 0;
+  font-family: var(--font-mono);
+  font-size: 2.8cqw;
+  line-height: 1;
+  color: var(--color-text-subtle);
+}
+.monthTop {
+  color: var(--slide-text);
+  font-weight: 700;
+}
+.ann {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  font-family: var(--font-mono);
+  font-size: 3.4cqw;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+.ann b {
+  color: var(--level-4);
+}
+.annLine {
+  width: 6cqw;
+  height: 2px;
+  background: var(--slide-text);
+}
+.bracket {
+  position: absolute;
+  width: 2cqw;
+  border: 2px solid var(--level-4);
+  border-left: 0;
+}
+
+/* ----- barras ----- */
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5cqw;
+}
+.axis {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--size));
+  gap: var(--gap);
+  font-family: var(--font-mono);
+  font-size: 3.2cqw;
+  text-align: center;
+  color: var(--slide-muted);
+}
+.axis .on {
+  color: var(--slide-text);
+  font-weight: 700;
+}
+
+/* ----- listas de números ----- */
+.facts {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6cqw;
+}
+.facts li {
+  display: flex;
+  flex-direction: column;
+  gap: 1cqw;
+}
+.facts .num {
+  font-size: 13cqw;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.facts .num s {
+  text-decoration: none;
+  color: var(--slide-muted);
+}
+.facts span {
+  font-size: 4.6cqw;
+  color: var(--slide-muted);
+}
+
+.legend {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2.6cqw;
+  font-family: var(--font-mono);
+  font-size: 4.2cqw;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+}
+.legend i {
+  width: 4cqw;
+  height: 4cqw;
+  border-radius: 20%;
+}
+.legend .pct {
+  margin-left: auto;
+  color: var(--slide-muted);
+}
+
+/* ----- arquétipo ----- */
+.arch {
+  justify-content: flex-end;
+}
+.archTitle {
+  font-size: 12.5cqw;
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+
+/* ----- compartilhar ----- */
+.share {
+  padding-top: 13cqw;
+  align-items: center;
+  gap: 5cqw;
+}
+.preview {
+  position: relative;
+  width: 62cqw;
+  aspect-ratio: 9 / 16;
+  max-height: 58cqh;
+  border-radius: 2cqw;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--color-border);
+  flex: none;
+}
+.preview > div {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2.4cqw;
+  width: 100%;
+  position: relative;
+  z-index: 2;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 11cqw;
+  padding: 0 5cqw;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font-size: 4cqw;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover {
+  border-color: var(--level-3);
+}
+.primary {
+  background: var(--level-4);
+  border-color: var(--level-4);
+  color: var(--color-on-accent);
+  font-weight: 700;
+}
+.primary:hover {
+  background: var(--level-3);
+}
+.small {
+  font-family: var(--font-mono);
+  font-size: 3.2cqw;
+  color: var(--slide-muted);
+}

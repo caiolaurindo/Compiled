@@ -1,0 +1,37 @@
+import type { YearStats } from "@/types/stats";
+import type { SlideDef } from "./Slide";
+import { IntroSlide } from "./IntroSlide";
+import { CommitsSlide } from "./CommitsSlide";
+import { YearSlide } from "./YearSlide";
+import { StreakSlide } from "./StreakSlide";
+import { WeekdaySlide } from "./WeekdaySlide";
+import { HourSlide } from "./HourSlide";
+import { LanguagesSlide } from "./LanguagesSlide";
+import { ShippedSlide, hasShipped } from "./ShippedSlide";
+import { MonthSlide } from "./MonthSlide";
+import { ArchetypeSlide } from "./ArchetypeSlide";
+import { EmptySlide } from "./EmptySlide";
+
+export type { SlideDef, SlideContext } from "./Slide";
+export { ShareSlide } from "./ShareSlide";
+
+/**
+ * A sequência de telas. Só entra o que tem número positivo para mostrar:
+ * nada de "0 issues". A tela de compartilhar é adicionada pelo player.
+ */
+export function buildSlides(stats: YearStats): SlideDef[] {
+  const list: (SlideDef | false)[] = [
+    { id: "intro", theme: "dark", render: st => <IntroSlide stats={st} /> },
+    stats.commits === 0 && { id: "empty", theme: "deep", render: st => <EmptySlide stats={st} />, duration: null },
+    stats.commits > 0 && { id: "commits", theme: "dark", render: st => <CommitsSlide stats={st} /> },
+    stats.commits > 0 && { id: "year", theme: "dark", render: st => <YearSlide stats={st} />, duration: 8000 },
+    !!stats.longestStreak && stats.longestStreak.length > 1 && { id: "streak", theme: "green", render: st => <StreakSlide stats={st} /> },
+    stats.favoriteWeekday !== null && { id: "weekday", theme: "green", render: st => <WeekdaySlide stats={st} /> },
+    stats.peakHour !== null && { id: "hour", theme: "dark", render: st => <HourSlide stats={st} /> },
+    stats.languages.length > 0 && { id: "languages", theme: "deep", render: st => <LanguagesSlide stats={st} /> },
+    hasShipped(stats) && { id: "shipped", theme: "dark", render: st => <ShippedSlide stats={st} /> },
+    !!stats.topMonth && { id: "month", theme: "deep", render: st => <MonthSlide stats={st} /> },
+    stats.commits > 0 && { id: "archetype", theme: "neon", render: st => <ArchetypeSlide stats={st} />, duration: 8000 },
+  ];
+  return list.filter((x): x is SlideDef => !!x);
+}

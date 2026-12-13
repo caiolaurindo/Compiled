@@ -1,0 +1,45 @@
+/*
+ * Células do grid. As cores vêm de --c0..--c4, definidas pelo tema do slide
+ * (em fundo escuro são os níveis do grid; em fundo verde, o verde-escuro de texto).
+ */
+.cells {
+  --c0: var(--cell-0, var(--level-0));
+  --c1: var(--cell-1, var(--level-1));
+  --c2: var(--cell-2, var(--level-2));
+  --c3: var(--cell-3, var(--level-3));
+  --c4: var(--cell-4, var(--level-4));
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--size));
+  grid-auto-rows: var(--size);
+  gap: var(--gap);
+}
+
+.cell {
+  border-radius: 20%;
+  background: var(--c0);
+}
+
+.l0 { background: var(--c0); }
+.l1 { background: var(--c1); }
+.l2 { background: var(--c2); }
+.l3 { background: var(--c3); }
+.l4 { background: var(--c4); }
+.void { background: transparent; }
+
+/* O ano "compilando": as células acendem em sequência quando a tela entra. */
+.animate .cell:not(.l0):not(.void) {
+  animation: light 520ms var(--ease-out) both;
+  animation-delay: calc(var(--d, 0) * 1ms);
+}
+
+@keyframes light {
+  from {
+    background: var(--c0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate .cell {
+    animation: none !important;
+  }
+}
