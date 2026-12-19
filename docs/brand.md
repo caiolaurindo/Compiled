@@ -42,6 +42,10 @@ Os 5 níveis do grid de contribuições são a paleta principal.
 
 Regra: em fundo escuro, os números de destaque são `--level-4`. Em fundo verde, todo texto é `--color-on-accent`.
 
+### Paletas da retrospectiva
+
+A prévia da página inicial oferece Verde, Rosa, Azul e Laranja. Cada paleta usa o mesmo nível 0 neutro e quatro intensidades de atividade. As cores ficam em `src/lib/brand.ts`, que também fornece os valores das variáveis CSS usados na prévia. O verde é a paleta padrão e a cor dos logos oficiais e do favicon.
+
 ## Tipografia
 
 - **Space Grotesk** (700): títulos e frases dos slides.
@@ -61,5 +65,5 @@ Cada slide usa uma classe de tema, definida em `src/styles/tokens.css`:
 ## Não fazer
 
 - Não usar o Octocat, o logo do GitHub nem o nome "GitHub" na marca.
-- Não criar novos tons de verde fora dos 5 níveis.
+- Usar as cores definidas nos tokens e nas paletas da retrospectiva.
 - Não usar o logo com os quadradinhos distorcidos (sempre quadrados).

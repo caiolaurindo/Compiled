@@ -1,10 +1,12 @@
 import "server-only";
 import type { YearStats } from "@/types/stats";
 import { collectActivity, GitHubError } from "@/lib/github";
+import { isValidLogin } from "@/lib/github/login";
 import { computeStats, sampleActivity } from "@/lib/stats";
 import { getSession } from "@/lib/session";
 
 export const DEMO_LOGIN = "demo";
+export const FIRST_YEAR = 2008;
 export const DEFAULT_TIMEZONE = "America/Sao_Paulo";
 const TTL = 60 * 60 * 1000; // 1 hora
 
@@ -21,7 +23,7 @@ export function currentYear(): number {
 /** Ano válido a partir de um parâmetro de URL; cai no ano atual. */
 export function parseYear(value: string | null | undefined): number {
   const y = Number(value);
-  return Number.isInteger(y) && y >= 2008 && y <= currentYear() ? y : currentYear();
+  return Number.isInteger(y) && y >= FIRST_YEAR && y <= currentYear() ? y : currentYear();
 }
 
 export function parseTimeZone(value: string | null | undefined): string {
@@ -33,9 +35,6 @@ export function parseTimeZone(value: string | null | undefined): string {
     return DEFAULT_TIMEZONE;
   }
 }
-
-const LOGIN_RE = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
-export const isValidLogin = (login: string) => LOGIN_RE.test(login);
 
 const cache = new Map<string, { at: number; value: Promise<YearStats> }>();
 

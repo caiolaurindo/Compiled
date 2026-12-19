@@ -26,8 +26,9 @@
   /* Papéis */
   --color-accent: var(--level-4);
   --color-accent-strong: var(--level-3);
-  --color-on-accent: #04260f; /* texto sobre fundos verdes */
+  --color-on-accent: #04260f;
   --color-on-accent-muted: #0e4429;
+  --color-on-deep-muted: #9be9a8;
 
   /* Tipografia */
   --font-display: "Space Grotesk", "Inter", "Segoe UI", system-ui, sans-serif;
@@ -100,7 +101,7 @@
 .slide-theme-deep {
   --slide-bg: var(--level-1);
   --slide-text: var(--color-text);
-  --slide-muted: #9be9a8;
+  --slide-muted: var(--color-on-deep-muted);
   --slide-highlight: var(--level-4);
 }
 

@@ -3,19 +3,68 @@
  * Mantenha em sincronia com src/styles/tokens.css.
  */
 
-export const levels = [
-  "#161b22", // 0 — sem atividade
-  "#0e4429", // 1
-  "#006d32", // 2
-  "#26a641", // 3
-  "#39d353", // 4 — máximo
-] as const;
+const emptyLevel = "#161b22";
+
+export const palettes = {
+  green: {
+    label: "Verde",
+    levels: [emptyLevel, "#0e4429", "#006d32", "#26a641", "#39d353"],
+    onAccent: "#04260f",
+    onAccentMuted: "#0e4429",
+    onDeepMuted: "#9be9a8",
+  },
+  pink: {
+    label: "Rosa",
+    levels: [emptyLevel, "#582341", "#963562", "#e96ba8", "#ff94c6"],
+    onAccent: "#350e25",
+    onAccentMuted: "#4d1936",
+    onDeepMuted: "#ffbfdc",
+  },
+  blue: {
+    label: "Azul",
+    levels: [emptyLevel, "#153d69", "#235eaa", "#559bf5", "#80bfff"],
+    onAccent: "#092340",
+    onAccentMuted: "#153454",
+    onDeepMuted: "#bbdcff",
+  },
+  orange: {
+    label: "Laranja",
+    levels: [emptyLevel, "#5c2c16", "#9e4c22", "#e98442", "#ffae6a"],
+    onAccent: "#371606",
+    onAccentMuted: "#4e2813",
+    onDeepMuted: "#ffd1a8",
+  },
+} as const;
+
+export type PaletteId = keyof typeof palettes;
+export const defaultPalette: PaletteId = "green";
+export const paletteIds = Object.keys(palettes) as PaletteId[];
+
+export function parsePalette(value: string | null | undefined): PaletteId {
+  return value && Object.hasOwn(palettes, value) ? (value as PaletteId) : defaultPalette;
+}
+
+export function paletteStyle(id: PaletteId) {
+  const { levels: [empty, low, medium, high, peak], onAccent, onAccentMuted, onDeepMuted } = palettes[id];
+  return {
+    "--level-0": empty,
+    "--level-1": low,
+    "--level-2": medium,
+    "--level-3": high,
+    "--level-4": peak,
+    "--color-on-accent": onAccent,
+    "--color-on-accent-muted": onAccentMuted,
+    "--color-on-deep-muted": onDeepMuted,
+  };
+}
+
+export const levels = palettes.green.levels;
 
 export type ContributionLevel = 0 | 1 | 2 | 3 | 4;
 
 export const colors = {
   bg: "#0d1117",
-  surface: "#161b22",
+  surface: emptyLevel,
   surfaceRaised: "#1c2128",
   border: "#30363d",
   text: "#e6edf3",
@@ -23,8 +72,8 @@ export const colors = {
   textSubtle: "#6e7681",
   accent: levels[4],
   accentStrong: levels[3],
-  onAccent: "#04260f",
-  onAccentMuted: "#0e4429",
+  onAccent: palettes.green.onAccent,
+  onAccentMuted: palettes.green.onAccentMuted,
 } as const;
 
 export const fonts = {
