@@ -379,7 +379,7 @@
   display: grid;
   place-items: center;
   min-height: 44px;
-  padding-inline: 4cqw;
+  padding-inline: 2.7cqw;
   border-radius: 999px;
   font-size: max(14px, 3.6cqw);
   font-weight: 500;

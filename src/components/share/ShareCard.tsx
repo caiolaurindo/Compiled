@@ -12,6 +12,7 @@ import { personalityMatrix } from "@/lib/cells/personalities";
 import { CARD_SIZE, type CardFormat, type CardVariant } from "@/lib/card";
 import { yearLayout } from "@/lib/cells/year";
 import { MONTHS, WEEKDAYS_SHORT, compact, decimal, hourNickname, shortDate } from "@/lib/stats/labels";
+import { roastFor } from "@/lib/stats/roast";
 
 type CardPalette = (typeof palettes)[PaletteId];
 
@@ -325,7 +326,47 @@ function PersonalityCard({ stats, url, palette, format }: CardProps & { format: 
   );
 }
 
+function RoastCard({ stats, url, palette, format }: CardProps & { format: CardFormat }) {
+  const roast = roastFor(stats);
+  if (!roast) return null;
+
+  const story = format === "story";
+  const { width, height } = CARD_SIZE[format];
+  const { levels } = palette;
+  const pad = story ? 80 : 56;
+  const footer = story ? 150 : 64;
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", position: "relative", width, height, padding: `${story ? 72 : 38}px ${pad}px ${footer}px`, background: colors.bg, color: colors.text, fontFamily: DISPLAY }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: story ? 20 : 14 }}>
+          <Matrix rows={logoRows} size={story ? 7 : 4} gap={story ? 2 : 1} levels={levels} />
+          <span style={{ fontSize: story ? 44 : 26, fontWeight: 700, letterSpacing: "-0.03em" }}>compiled</span>
+        </div>
+        <span style={{ fontFamily: MONO, fontSize: story ? 28 : 18, color: colors.textMuted }}>
+          {`@${stats.login} · ${stats.year}`}
+        </span>
+      </div>
+
+      <div style={{ display: "flex", flex: 1, justifyContent: "center", flexDirection: "column", alignItems: "flex-start" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: story ? 18 : 12, fontFamily: MONO, fontSize: story ? 30 : 20, letterSpacing: "0.06em", color: levels[4] }}>
+          <Matrix rows={[[2, 3], [3, 4]]} size={story ? 15 : 8} gap={story ? 4 : 2} levels={levels} />
+          MODO ROAST
+        </div>
+        <div style={{ display: "flex", marginTop: story ? 62 : 24, paddingLeft: story ? 38 : 24, borderLeft: `solid ${story ? 8 : 5}px ${levels[4]}`, fontSize: story ? 91 : 62, fontWeight: 700, lineHeight: 1.02, letterSpacing: "-0.045em" }}>
+          {roast.joke}
+        </div>
+        <div style={{ display: "flex", marginTop: story ? 48 : 28, padding: story ? "20px 28px" : "12px 18px", borderRadius: 10, background: colors.surface, fontFamily: MONO, fontSize: story ? 31 : 22, lineHeight: 1.3, color: colors.textMuted }}>
+          {roast.fact}
+        </div>
+      </div>
+      <Footer url={url} height={footer} padX={pad} urlSize={story ? 34 : 18} ctaSize={story ? 44 : 22} palette={palette} />
+    </div>
+  );
+}
+
 export function ShareCard({ format, variant, ...props }: CardProps & { format: CardFormat; variant?: CardVariant }) {
   if (variant === "personality") return <PersonalityCard {...props} format={format} />;
+  if (variant === "roast" && props.stats.commits > 0) return <RoastCard {...props} format={format} />;
   return format === "story" ? <Story {...props} /> : <Landscape {...props} />;
 }

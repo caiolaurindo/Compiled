@@ -37,9 +37,9 @@ interface Props {
 
 export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCard, routeLogin, displayUrl, shareUrl }: Props) {
   const storySlides = useMemo(() => buildSlides(stats), [stats]);
-  const openPersonality = initialCard === "personality" && stats.commits > 0;
-  const [index, setIndex] = useState(openPersonality ? storySlides.length : 0);
-  const [cardVariant, setCardVariant] = useState<CardVariant>(openPersonality ? "personality" : "retrospective");
+  const openShare = initialCard !== "retrospective" && stats.commits > 0;
+  const [index, setIndex] = useState(openShare ? storySlides.length : 0);
+  const [cardVariant, setCardVariant] = useState<CardVariant>(openShare ? initialCard : "retrospective");
   const [manualPause, setManualPause] = useState<boolean | null>(null);
   const [hidden, setHidden] = useState(false);
   const [holding, setHolding] = useState(false);

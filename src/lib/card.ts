@@ -6,7 +6,13 @@ export const CARD_SIZE = {
 };
 export type CardFormat = keyof typeof CARD_SIZE;
 export type CardScope = "public" | "self";
-export type CardVariant = "retrospective" | "personality";
+export type CardVariant = "retrospective" | "personality" | "roast";
+
+export const cardLabels: Record<CardVariant, string> = {
+  retrospective: "Retrospectiva",
+  personality: "Personalidade",
+  roast: "Roast",
+};
 
 interface CardOptions extends RetrospectiveOptions {
   format: CardFormat;
@@ -17,11 +23,11 @@ interface CardOptions extends RetrospectiveOptions {
 }
 
 export function parseCardVariant(value: string | string[] | null | undefined): CardVariant {
-  return value === "personality" ? "personality" : "retrospective";
+  return value === "personality" || value === "roast" ? value : "retrospective";
 }
 
 export function cardFilename(login: string, year: number, format: CardFormat, variant: CardVariant): string {
-  const suffix = variant === "personality" ? "-personalidade" : "";
+  const suffix = variant === "personality" ? "-personalidade" : variant === "roast" ? "-roast" : "";
   return `compiled-${login}-${year}${suffix}-${format}.png`;
 }
 
@@ -33,7 +39,7 @@ export function cardPath(login: string, options: CardOptions): string {
     tz: options.timeZone,
     scope: options.scope,
   });
-  if (options.variant === "personality") query.set("variant", options.variant);
+  if (options.variant && options.variant !== "retrospective") query.set("variant", options.variant);
   if (options.download) query.set("download", "1");
   return `/api/card/${encodeURIComponent(login)}?${query}`;
 }

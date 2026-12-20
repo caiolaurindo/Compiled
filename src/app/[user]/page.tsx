@@ -30,7 +30,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const imageOptions = { ...options, timeZone: parseTimeZone(tz), format: "landscape", scope: "public" } as const;
   const image = cardPath(login, imageOptions);
   const images = [{ url: image, width: 1200, height: 630 }];
-  if (options.variant === "personality") {
+  if (options.variant !== "retrospective") {
     images.push({ ...images[0], url: cardPath(login, { ...imageOptions, variant: "retrospective" }) });
   }
   return {

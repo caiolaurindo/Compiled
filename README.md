@@ -28,10 +28,12 @@ Abra `http://localhost:3000`. Sem nenhuma variável configurada, `/demo` já mos
 | Rota | O que faz |
 |---|---|
 | `/` | Início: digita o usuário ou entra com o GitHub |
-| `/[usuario]` | A retrospectiva em stories, com parâmetros `year`, `theme` e `tz`. Use `card=personality` para abrir o card de personalidade quando o ano tiver commits. |
+| `/[usuario]` | A retrospectiva em stories, com parâmetros `year`, `theme` e `tz`. Use `card=personality` ou `card=roast` para abrir a prévia do card quando o ano tiver commits. |
 | `/demo` | Retrospectiva com dados de exemplo |
+| `/versus` | Formulário para escolher dois perfis públicos do GitHub e o ano |
+| `/versus/[a]/[b]` | Comparação de dois perfis públicos no mesmo ano. Aceita `year` e `tz`. |
 | `/api/stats/[usuario]` | Estatísticas em JSON (`?year=`, `?tz=`) |
-| `/api/card/[usuario]` | Card em PNG com os mesmos parâmetros dos stories. `format=story` (1080×1920) ou `landscape` (1200×630). Use `variant=personality` para o card de personalidade e `download=1` para baixar. |
+| `/api/card/[usuario]` | Card em PNG com os mesmos parâmetros dos stories. `format=story` (1080×1920) ou `landscape` (1200×630). Use `variant=personality` ou `variant=roast` para escolher o card e `download=1` para baixar. |
 | `/api/auth/login`, `/callback`, `/logout` | Login com GitHub |
 
 Os temas disponíveis são `green`, `pink`, `blue` e `orange`. O verde é o padrão. Um exemplo de link compartilhável é `/demo?year=2025&theme=blue&tz=America%2FSao_Paulo`.
@@ -49,6 +51,8 @@ As rotas de estatísticas e de imagem têm limites por instância. Na Vercel tam
 - **Madrugadas** conta commits entre 0h e 5h59 na mesma amostra. **Sextas** usa os commits com dia registrado. **Projeto favorito** considera apenas repositórios marcados como públicos na coleta.
 - **Linguagens**: linguagem principal de cada repositório, pesada pelos commits; as 4 maiores somam 100%.
 - **Personalidade** aparece nos anos com commits. Quando várias regras se aplicam, vale a primeira nesta ordem: revisor, faxineiro, maratonista, explorador, arquiteto e notívago. O construtor é o resultado padrão. O story e o card mostram a estatística que determinou o resultado.
+- **Roast** é opcional e aparece como card na última tela dos stories, disponível nos anos com commits. A prévia apresenta uma piada e a estatística que a inspirou.
+- **Versus** usa os dados públicos dos dois perfis. As métricas de sequência, linguagens e horário aparecem quando os dois perfis têm dados para elas. O gráfico de horários usa a proporção de commits dentro da amostra de cada perfil, em um fuso comum.
 - Só números positivos aparecem: uma tela sem dado não entra na sequência.
 
 ## Scripts

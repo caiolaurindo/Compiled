@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { palettes, type PaletteId } from "@/lib/brand";
-import { CARD_SIZE, cardFilename, cardPath, readPng, type CardFormat, type CardScope, type CardVariant } from "@/lib/card";
+import { CARD_SIZE, cardFilename, cardLabels, cardPath, readPng, type CardFormat, type CardScope, type CardVariant } from "@/lib/card";
 import { ShareCard } from "@/components/share/ShareCard";
 import { SlideFrame, type SlideContext, type SlideProps } from "./Slide";
 import s from "./slides.module.css";
@@ -30,7 +30,7 @@ export function ShareSlide({ stats, ctx, url, shareUrl, palette, timeZone, perso
   const storyPath = image("story");
   const filename = cardFilename(ctx.routeLogin, stats.year, "story", variant);
   const publicLink = new URL(shareUrl);
-  if (variant === "personality") publicLink.searchParams.set("card", variant);
+  if (variant !== "retrospective") publicLink.searchParams.set("card", variant);
 
   useEffect(() => {
     const el = box.current;
@@ -65,9 +65,11 @@ export function ShareSlide({ stats, ctx, url, shareUrl, palette, timeZone, perso
 
   async function share() {
     if (!navigator.share) return copyLink();
-    const text = variant === "personality"
-      ? `Minha personalidade na retrospectiva de ${stats.year} no GitHub.`
-      : `Minha retrospectiva de ${stats.year} no GitHub.`;
+    const text = {
+      personality: `Minha personalidade na retrospectiva de ${stats.year} no GitHub.`,
+      retrospective: `Minha retrospectiva de ${stats.year} no GitHub.`,
+      roast: `Meu Roast da retrospectiva de ${stats.year} no GitHub.`,
+    }[variant];
     const file = prepared.current?.path === storyPath ? prepared.current.file : undefined;
     try {
       await navigator.share(file && navigator.canShare?.({ files: [file] })
@@ -88,7 +90,7 @@ export function ShareSlide({ stats, ctx, url, shareUrl, palette, timeZone, perso
           }}
         >
           <legend className="visually-hidden">Card para compartilhar</legend>
-          {(["retrospective", "personality"] as const).map(option => (
+          {(Object.keys(cardLabels) as CardVariant[]).map(option => (
             <label key={option}>
               <input
                 type="radio"
@@ -100,7 +102,7 @@ export function ShareSlide({ stats, ctx, url, shareUrl, palette, timeZone, perso
                   setStatus(null);
                 }}
               />
-              <span>{option === "personality" ? "Personalidade" : "Retrospectiva"}</span>
+              <span>{cardLabels[option]}</span>
             </label>
           ))}
         </fieldset>

@@ -137,6 +137,7 @@ export function UserForm({ currentYear, firstYear, sessionLogin, canLogin, login
             <span>Tem repositórios privados? <a href={retrospectiveLoginPath(options)} onClick={rememberTimeZone}>Entre com o GitHub</a></span>
           )}
           <Link href={retrospectivePath(DEMO_LOGIN, options)} prefetch={false}>Ver um exemplo</Link>
+          <Link href={`/versus?year=${year}`} prefetch={false}>Comparar perfis</Link>
         </div>
 
         {loginError && <p className={s.notice} role="alert">{loginError}</p>}

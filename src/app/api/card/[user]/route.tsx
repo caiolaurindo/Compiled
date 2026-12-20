@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import type { NextRequest } from "next/server";
 import { ShareCard } from "@/components/share/ShareCard";
-import { CARD_SIZE, cardFilename, parseCardVariant } from "@/lib/card";
+import { CARD_SIZE, cardFilename, cardLabels, parseCardVariant } from "@/lib/card";
 import { palettes } from "@/lib/brand";
 import { cardFonts } from "@/lib/card-fonts";
 import { getStats, parseTimeZone } from "@/lib/data";
@@ -27,8 +27,8 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/api/card/[us
     if (failure) return new Response(failure.message, failure);
     throw e;
   }
-  if (variant === "personality" && stats.commits === 0) {
-    return new Response("Este ano não tem commits para gerar um card de personalidade.", {
+  if (variant !== "retrospective" && stats.commits === 0) {
+    return new Response(`Este ano não tem commits para gerar o card de ${cardLabels[variant].toLowerCase()}.`, {
       status: 404,
       headers: { "Cache-Control": PRIVATE_NO_STORE },
     });
