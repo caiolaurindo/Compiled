@@ -46,6 +46,8 @@ Regra: em fundo escuro, os números de destaque são `--level-4`. Em fundo verde
 
 A página inicial oferece Verde, Rosa, Azul e Laranja. Cada paleta usa o mesmo nível 0 neutro e quatro intensidades de atividade. As cores ficam em `src/lib/brand.ts`, que fornece as variáveis CSS da prévia e dos stories. O verde é a paleta padrão e a cor dos logos oficiais e do favicon.
 
+Os emblemas de personalidade usam os níveis dedicados de `personalityLevels` no story e nos PNGs. Em cada matriz de 15 × 15, `.` deixa a célula vazia. Os níveis 1 e 2 formam as sombras, o 3 dá a cor predominante e o 4 marca os reflexos com um brilho discreto. A luz vem do canto superior esquerdo.
+
 ## Tipografia
 
 - **Space Grotesk** (700): títulos e frases dos slides.

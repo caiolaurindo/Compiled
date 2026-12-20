@@ -15,7 +15,7 @@
 }
 
 .cell {
-  border-radius: 20%;
+  border-radius: var(--cell-radius, 20%);
   background: var(--c0);
 }
 
@@ -23,7 +23,10 @@
 .l1 { background: var(--c1); }
 .l2 { background: var(--c2); }
 .l3 { background: var(--c3); }
-.l4 { background: var(--c4); }
+.l4 {
+  background: var(--c4);
+  box-shadow: var(--cell-highlight-shadow, none);
+}
 .void { background: transparent; }
 
 /* O ano "compilando": as células acendem em sequência quando a tela entra. */
@@ -35,6 +38,7 @@
 @keyframes light {
   from {
     background: var(--c0);
+    box-shadow: none;
   }
 }
 

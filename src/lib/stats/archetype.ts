@@ -1,5 +1,5 @@
-import type { Archetype } from "@/types/stats";
-import { WEEKDAYS, compact } from "./labels";
+import type { Archetype, ArchetypeId } from "@/types/stats";
+import { WEEKDAYS, integer } from "./labels";
 
 export interface ArchetypeInput {
   favoriteWeekday: number | null;
@@ -13,50 +13,65 @@ export interface ArchetypeInput {
   commits: number;
 }
 
-interface Role {
+interface Personality {
+  id: ArchetypeId;
   name: string;
-  test: (s: ArchetypeInput) => boolean;
+  tagline: string;
   reason: (s: ArchetypeInput) => string;
 }
 
-/** Em ordem de prioridade: o primeiro que bate define o papel. */
-const ROLES: Role[] = [
+/** Quando mais de uma regra é atendida, vale a primeira desta lista. */
+const PERSONALITIES: (Personality & { test: (s: ArchetypeInput) => boolean })[] = [
   {
+    id: "reviewer",
     name: "O revisor",
+    tagline: "Seu olhar vai além do diff.",
     test: s => s.reviews >= 10 && s.reviews >= s.prsMerged * 1.5,
-    reason: s => `Você revisou ${s.reviews} PRs: o código dos outros passou pelo seu crivo.`,
+    reason: s => `${integer(s.reviews)} revisões de PR · ${integer(s.prsMerged)} PRs mesclados`,
   },
   {
+    id: "cleaner",
     name: "O faxineiro",
+    tagline: "Menos código, mais espaço.",
     test: s => s.linesRemoved > s.linesAdded && s.linesRemoved >= 1000,
-    reason: s => `Você apagou ${compact(s.linesRemoved)} linhas, mais do que escreveu. Código bom é código a menos.`,
+    reason: s => `${integer(s.linesRemoved)} linhas removidas na amostra, mais que adicionadas`,
   },
   {
+    id: "marathoner",
     name: "O maratonista",
+    tagline: "Um dia de cada vez dá longe.",
     test: s => s.longestStreak >= 30,
-    reason: s => `${s.longestStreak} dias seguidos de commits. Constância é o seu superpoder.`,
+    reason: s => `${integer(s.longestStreak)} dias seguidos com commits`,
   },
   {
+    id: "explorer",
     name: "O explorador",
+    tagline: "Sempre tem outro repo no mapa.",
     test: s => s.repos >= 15,
-    reason: s => `Commits em ${s.repos} repositórios diferentes. Nenhum projeto ficou parado.`,
+    reason: s => `Commits em ${integer(s.repos)} repositórios`,
   },
   {
+    id: "architect",
     name: "O arquiteto",
+    tagline: "Você dá forma às ideias.",
     test: s => s.linesAdded >= 20_000,
-    reason: s => `Muita coisa nova saiu do zero: ${compact(s.linesAdded)} linhas escritas.`,
+    reason: s => `${integer(s.linesAdded)} linhas adicionadas na amostra`,
   },
   {
+    id: "night-owl",
     name: "O notívago",
+    tagline: "Seu turno começa ao anoitecer.",
     test: s => s.peakHour !== null && (s.peakHour >= 22 || s.peakHour < 5),
-    reason: s => `Seu código sai de verdade às ${s.peakHour}h, quando todo mundo já dormiu.`,
-  },
-  {
-    name: "O construtor",
-    test: () => true,
-    reason: s => `${s.commits} commits, um tijolo de cada vez.`,
+    reason: s => `Pico de commits na amostra: ${s.peakHour}h`,
   },
 ];
+
+const BUILDER: Personality = {
+  id: "builder",
+  name: "O construtor",
+  tagline: "Um commit de cada vez.",
+  reason: s => `${integer(s.commits)} ${s.commits === 1 ? "commit" : "commits"} no ano`,
+};
 
 function weekdaySuffix(day: number | null): string {
   if (day === null) return "";
@@ -65,6 +80,6 @@ function weekdaySuffix(day: number | null): string {
 }
 
 export function archetypeFor(s: ArchetypeInput): Archetype {
-  const role = ROLES.find(r => r.test(s))!;
-  return { title: role.name + weekdaySuffix(s.favoriteWeekday), reason: role.reason(s) };
+  const { id, name, tagline, reason } = PERSONALITIES.find(personality => personality.test(s)) ?? BUILDER;
+  return { id, title: name + weekdaySuffix(s.favoriteWeekday), tagline, reason: reason(s) };
 }

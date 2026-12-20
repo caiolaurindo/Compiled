@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { palettes, type PaletteId } from "@/lib/brand";
-import { CARD_SIZE, cardPath, readPng, type CardFormat, type CardScope } from "@/lib/card";
+import { CARD_SIZE, cardFilename, cardPath, readPng, type CardFormat, type CardScope, type CardVariant } from "@/lib/card";
 import { ShareCard } from "@/components/share/ShareCard";
 import { SlideFrame, type SlideContext, type SlideProps } from "./Slide";
 import s from "./slides.module.css";
@@ -14,19 +14,23 @@ interface Props extends SlideProps {
   palette: PaletteId;
   timeZone: string;
   personal: boolean;
+  variant: CardVariant;
+  onVariantChange: (variant: CardVariant) => void;
 }
 
 /** Última tela: o card pronto, com download e compartilhamento. */
-export function ShareSlide({ stats, ctx, url, shareUrl, palette, timeZone, personal }: Props) {
+export function ShareSlide({ stats, ctx, url, shareUrl, palette, timeZone, personal, variant, onVariantChange }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
   const [status, setStatus] = useState<string | null>(null);
   const prepared = useRef<{ path: string; file: File } | null>(null);
   const scope: CardScope = personal ? "self" : "public";
   const image = (format: CardFormat, download = false) =>
-    cardPath(ctx.routeLogin, { format, year: stats.year, palette, timeZone, scope, download });
+    cardPath(ctx.routeLogin, { format, year: stats.year, palette, timeZone, scope, download, variant });
   const storyPath = image("story");
-  const filename = `compiled-${ctx.routeLogin}-${stats.year}-story.png`;
+  const filename = cardFilename(ctx.routeLogin, stats.year, "story", variant);
+  const publicLink = new URL(shareUrl);
+  if (variant === "personality") publicLink.searchParams.set("card", variant);
 
   useEffect(() => {
     const el = box.current;
@@ -52,7 +56,7 @@ export function ShareSlide({ stats, ctx, url, shareUrl, palette, timeZone, perso
 
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(shareUrl);
+      await navigator.clipboard.writeText(publicLink.href);
       setStatus("Link público copiado.");
     } catch {
       setStatus("Não foi possível copiar. Abra o link público abaixo.");
@@ -61,12 +65,14 @@ export function ShareSlide({ stats, ctx, url, shareUrl, palette, timeZone, perso
 
   async function share() {
     if (!navigator.share) return copyLink();
-    const text = `Minha retrospectiva de ${stats.year} no GitHub.`;
+    const text = variant === "personality"
+      ? `Minha personalidade na retrospectiva de ${stats.year} no GitHub.`
+      : `Minha retrospectiva de ${stats.year} no GitHub.`;
     const file = prepared.current?.path === storyPath ? prepared.current.file : undefined;
     try {
       await navigator.share(file && navigator.canShare?.({ files: [file] })
-        ? { files: [file], text, url: shareUrl }
-        : { text, url: shareUrl });
+        ? { files: [file], text, url: publicLink.href }
+        : { text, url: publicLink.href });
     } catch (e) {
       if ((e as Error).name !== "AbortError") setStatus("Não deu para compartilhar. Copie o link ou baixe a imagem.");
     }
@@ -74,9 +80,34 @@ export function ShareSlide({ stats, ctx, url, shareUrl, palette, timeZone, perso
 
   return (
     <SlideFrame theme="dark" className={s.share} label="Compartilhar">
+      {stats.commits > 0 && (
+        <fieldset
+          className={s.cardSelector}
+          onKeyDown={event => {
+            if (event.key.startsWith("Arrow")) event.stopPropagation();
+          }}
+        >
+          <legend className="visually-hidden">Card para compartilhar</legend>
+          {(["retrospective", "personality"] as const).map(option => (
+            <label key={option}>
+              <input
+                type="radio"
+                name="card"
+                value={option}
+                checked={variant === option}
+                onChange={() => {
+                  onVariantChange(option);
+                  setStatus(null);
+                }}
+              />
+              <span>{option === "personality" ? "Personalidade" : "Retrospectiva"}</span>
+            </label>
+          ))}
+        </fieldset>
+      )}
       <div className={s.preview} ref={box}>
         <div style={{ transform: `translateX(-50%) scale(${scale})`, visibility: scale ? "visible" : "hidden" }}>
-          <ShareCard stats={stats} format="story" url={url} palette={palettes[palette]} />
+          <ShareCard stats={stats} format="story" url={url} palette={palettes[palette]} variant={variant} />
         </div>
       </div>
       {personal && <p className={s.small}>Seu card pode incluir atividade privada. O link usa apenas dados públicos.</p>}
@@ -100,7 +131,7 @@ export function ShareSlide({ stats, ctx, url, shareUrl, palette, timeZone, perso
       <p className={s.small} role="status">
         {status}
       </p>
-      {status?.startsWith("Não foi possível copiar") && <a className={s.small} href={shareUrl}>Abrir link público</a>}
+      {status?.startsWith("Não foi possível copiar") && <a className={s.small} href={publicLink.href}>Abrir link público</a>}
     </SlideFrame>
   );
 }

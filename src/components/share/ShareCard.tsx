@@ -8,7 +8,8 @@ import type { CSSProperties, ReactNode } from "react";
 import type { YearStats } from "@/types/stats";
 import { colors, logoPattern, palettes, type PaletteId } from "@/lib/brand";
 import { pixelMatrix, logoMatrix } from "@/lib/cells/glyphs";
-import type { CardFormat } from "@/lib/card";
+import { personalityMatrix } from "@/lib/cells/personalities";
+import { CARD_SIZE, type CardFormat, type CardVariant } from "@/lib/card";
 import { yearLayout } from "@/lib/cells/year";
 import { MONTHS, WEEKDAYS_SHORT, compact, decimal, hourNickname, shortDate } from "@/lib/stats/labels";
 
@@ -25,13 +26,16 @@ const MONO = "JetBrains Mono";
 
 /* ---------- peças de células ---------- */
 
-function Matrix({ rows, size, gap, levels, radius = 0.2 }: { rows: number[][]; size: number; gap: number; levels: CardPalette["levels"]; radius?: number }) {
+function Matrix({ rows, size, gap, levels, radius = 0.2, glow }: { rows: number[][]; size: number; gap: number; levels: readonly string[]; radius?: number; glow?: string }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap }}>
       {rows.map((row, r) => (
         <div key={r} style={{ display: "flex", gap }}>
           {row.map((lv, c) => (
-            <div key={c} style={{ width: size, height: size, borderRadius: size * radius, background: lv < 0 ? "transparent" : levels[lv] }} />
+            <div key={c} style={{
+              width: size, height: size, borderRadius: size * radius, background: lv < 0 ? "transparent" : levels[lv],
+              ...(lv === 4 && glow ? { boxShadow: glow } : {}),
+            }} />
           ))}
         </div>
       ))}
@@ -278,6 +282,50 @@ function Landscape({ stats, url, palette }: CardProps) {
   );
 }
 
-export function ShareCard({ format, ...props }: CardProps & { format: CardFormat }) {
+function PersonalityCard({ stats, url, palette, format }: CardProps & { format: CardFormat }) {
+  const story = format === "story";
+  const { width, height } = CARD_SIZE[format];
+  const { levels, personalityLevels } = palette;
+  const { id, title, tagline, reason } = stats.archetype;
+  const pad = story ? 80 : 56;
+  const footerHeight = story ? 150 : 64;
+  const cell = story ? 34 : 16;
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", position: "relative", width, height, padding: `${story ? 72 : 38}px ${pad}px ${footerHeight}px`, background: colors.bg, color: colors.text, fontFamily: DISPLAY }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: story ? 20 : 14 }}>
+          <Matrix rows={logoRows} size={story ? 7 : 4} gap={story ? 2 : 1} levels={levels} />
+          <span style={{ fontSize: story ? 44 : 26, fontWeight: 700, letterSpacing: "-0.03em" }}>compiled</span>
+        </div>
+        <span style={{ fontFamily: MONO, fontSize: story ? 28 : 18, color: colors.textMuted }}>
+          {`@${stats.login} · ${stats.year}`}
+        </span>
+      </div>
+
+      <div style={{ display: "flex", flex: 1, flexDirection: story ? "column" : "row", alignItems: "center", justifyContent: "center", gap: story ? 74 : 58 }}>
+        <div style={{ display: "flex", flexShrink: 0, padding: story ? 52 : 28, borderRadius: story ? 32 : 20, border: `2px solid ${levels[2]}`, background: colors.surface }}>
+          <Matrix
+            rows={personalityMatrix(id)} size={cell} gap={cell / 10} radius={0.14}
+            levels={personalityLevels} glow={`0 0 ${cell * 0.16}px ${personalityLevels[4]}44`}
+          />
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: story ? "center" : "flex-start", textAlign: story ? "center" : "left", gap: story ? 26 : 18, flexGrow: story ? 0 : 1 }}>
+          <div style={{ display: "flex", fontFamily: MONO, fontSize: story ? 27 : 18, color: levels[4], letterSpacing: "0.06em" }}>MINHA PERSONALIDADE</div>
+          <div style={{ display: "flex", fontSize: story ? 96 : 64, fontWeight: 700, lineHeight: 0.98, letterSpacing: "-0.045em" }}>{title}</div>
+          <div style={{ display: "flex", fontSize: story ? 42 : 30, lineHeight: 1.15 }}>{tagline}</div>
+          <div style={{ display: "flex", maxWidth: story ? 740 : 640, padding: story ? "18px 26px" : "10px 16px", border: `1px solid ${levels[2]}`, borderRadius: story ? 12 : 8, color: colors.textMuted, fontFamily: MONO, fontSize: story ? 27 : 19, lineHeight: 1.3 }}>
+            {reason}
+          </div>
+        </div>
+      </div>
+
+      <Footer url={url} height={footerHeight} padX={pad} urlSize={story ? 34 : 18} ctaSize={story ? 44 : 22} palette={palette} />
+    </div>
+  );
+}
+
+export function ShareCard({ format, variant, ...props }: CardProps & { format: CardFormat; variant?: CardVariant }) {
+  if (variant === "personality") return <PersonalityCard {...props} format={format} />;
   return format === "story" ? <Story {...props} /> : <Landscape {...props} />;
 }

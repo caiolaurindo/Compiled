@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { StoryPlayer } from "@/components/story/StoryPlayer";
 import { GitHubError } from "@/lib/github";
 import { getStatsView, NoTokenError, parseTimeZone } from "@/lib/data";
-import { cardPath } from "@/lib/card";
+import { cardPath, parseCardVariant } from "@/lib/card";
 import { RateLimitError } from "@/lib/rate-limit";
 import { parsePalette } from "@/lib/brand";
 import { DEMO_LOGIN, parseYear, retrospectiveLoginPath, retrospectivePath } from "@/lib/retrospective";
@@ -14,11 +14,12 @@ import { Problem } from "./Problem";
 type Props = PageProps<"/[user]">;
 
 async function resolveOptions(searchParams: Props["searchParams"]) {
-  const { year, theme, tz } = await searchParams;
+  const { year, theme, tz, card } = await searchParams;
   return {
     year: parseYear(typeof year === "string" ? year : undefined),
     palette: parsePalette(typeof theme === "string" ? theme : undefined),
     tz: typeof tz === "string" ? tz : undefined,
+    variant: parseCardVariant(card),
   };
 }
 
@@ -26,17 +27,22 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const [{ user }, { tz, ...options }] = await Promise.all([props.params, resolveOptions(props.searchParams)]);
   const login = user.toLowerCase() === DEMO_LOGIN ? DEMO_LOGIN : user;
   const title = login === DEMO_LOGIN ? "Exemplo" : `@${login}`;
-  const image = cardPath(login, { ...options, timeZone: parseTimeZone(tz), format: "landscape", scope: "public" });
+  const imageOptions = { ...options, timeZone: parseTimeZone(tz), format: "landscape", scope: "public" } as const;
+  const image = cardPath(login, imageOptions);
+  const images = [{ url: image, width: 1200, height: 630 }];
+  if (options.variant === "personality") {
+    images.push({ ...images[0], url: cardPath(login, { ...imageOptions, variant: "retrospective" }) });
+  }
   return {
     title,
     description: `A retrospectiva de ${title} em commits, linguagens e horários.`,
-    openGraph: { images: [{ url: image, width: 1200, height: 630 }] },
+    openGraph: { images },
     twitter: { card: "summary_large_image", images: [image] },
   };
 }
 
 export default async function UserPage(props: Props) {
-  const [{ user }, { tz, ...options }] = await Promise.all([props.params, resolveOptions(props.searchParams)]);
+  const [{ user }, { tz, variant, ...options }] = await Promise.all([props.params, resolveOptions(props.searchParams)]);
   const timeZone = parseTimeZone(tz ?? (await cookies()).get("tz")?.value);
   let view;
   try {
@@ -54,11 +60,12 @@ export default async function UserPage(props: Props) {
   const path = retrospectivePath(login, { ...options, timeZone });
   return (
     <StoryPlayer
-      key={path}
+      key={`${path}&card=${variant}`}
       stats={stats}
       palette={options.palette}
       timeZone={timeZone}
       personalCard={personal}
+      initialCard={variant}
       routeLogin={login}
       displayUrl={displayUrl(`/${login}`)}
       shareUrl={siteUrl() + path}

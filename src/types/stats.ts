@@ -65,10 +65,14 @@ export interface LanguageShare {
   percent: number;
 }
 
+export type ArchetypeId = "reviewer" | "cleaner" | "marathoner" | "explorer" | "architect" | "night-owl" | "builder";
+
 export interface Archetype {
+  id: ArchetypeId;
   /** Ex.: "O arquiteto de segunda-feira" */
   title: string;
-  /** Uma frase explicando por quê. */
+  tagline: string;
+  /** A métrica que determinou a personalidade. */
   reason: string;
 }
 

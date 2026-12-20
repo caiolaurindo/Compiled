@@ -247,14 +247,108 @@
 
 /* ----- arquétipo ----- */
 .arch {
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: center;
+  gap: min(4cqw, 2.3cqh);
+  padding-bottom: 5cqw;
+  text-align: center;
+}
+.archPortrait {
+  --art-cell: min(3.1cqw, 1.8cqh);
+  --art-gap: calc(var(--art-cell) / 10);
+  --cell-0: var(--level-0);
+  --cell-1: var(--personality-1);
+  --cell-2: var(--personality-2);
+  --cell-3: var(--personality-3);
+  --cell-4: var(--personality-4);
+  --cell-radius: 14%;
+  --cell-highlight-shadow: 0 0 calc(var(--art-cell) * 0.16) var(--personality-glow);
+  position: relative;
+  padding: min(4cqw, 2.3cqh);
+  border: 1px solid var(--level-2);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  box-shadow: 0 1.8cqw 0 var(--level-2);
+}
+.archCopy {
+  display: grid;
+  gap: 2cqw;
+  margin-top: 1.5cqw;
+}
+.archLabel {
+  color: var(--slide-muted);
+  font-family: var(--font-mono);
+  font-size: max(12px, 3cqw);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .archTitle {
-  font-size: 12.5cqw;
+  font-size: min(10cqw, 6cqh);
   font-weight: 700;
-  line-height: 0.92;
-  letter-spacing: -0.055em;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
   text-wrap: balance;
+}
+.archTagline {
+  font-size: max(15px, min(5.1cqw, 3cqh));
+  line-height: 1.2;
+}
+.archReason {
+  max-width: 34ch;
+  padding: 2cqw 3cqw;
+  border: 1px solid var(--level-2);
+  border-radius: var(--radius-sm);
+  color: var(--slide-muted);
+  font-family: var(--font-mono);
+  font-size: max(12px, min(3.6cqw, 2.1cqh));
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.arch .archShare {
+  position: relative;
+  z-index: 2;
+  min-height: 44px;
+  color: var(--level-4);
+  background: var(--color-bg);
+  border-color: var(--color-bg);
+  font-size: max(14px, 3.8cqw);
+}
+.arch .archShare:hover {
+  background: var(--color-surface);
+}
+.archShare:focus-visible {
+  outline-color: var(--slide-text);
+}
+.confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.confetti i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(2.3cqw, 1.3cqh);
+  aspect-ratio: 1;
+  border-radius: var(--radius-cell);
+  background: var(--level-4);
+  animation: confetti-burst 1150ms var(--ease-out) both;
+  animation-delay: calc(125ms + var(--delay) * 42ms);
+}
+.confetti i:nth-child(3n + 1) { background: var(--level-2); }
+.confetti i:nth-child(3n + 2) { background: var(--level-3); }
+@keyframes confetti-burst {
+  0% { opacity: 0; transform: scale(0.4); }
+  16% { opacity: 1; }
+  72% { opacity: 0.95; }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--x) * min(0.53cqw, 0.31cqh)), calc(var(--y) * min(0.59cqw, 0.34cqh)))
+      rotate(calc(var(--spin) * 1deg)) scale(0.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti { display: none; }
 }
 
 /* ----- compartilhar ----- */
@@ -262,6 +356,42 @@
   align-items: center;
   gap: 2.5cqw;
   padding-bottom: 4cqw;
+}
+.cardSelector {
+  display: flex;
+  gap: 1cqw;
+  min-width: 0;
+  margin: 0;
+  padding: 0.7cqw;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+}
+.cardSelector label {
+  position: relative;
+  cursor: pointer;
+}
+.cardSelector input {
+  position: absolute;
+  opacity: 0;
+}
+.cardSelector span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding-inline: 4cqw;
+  border-radius: 999px;
+  font-size: max(14px, 3.6cqw);
+  font-weight: 500;
+}
+.cardSelector input:checked + span {
+  background: var(--level-4);
+  color: var(--color-on-accent);
+  font-weight: 700;
+}
+.cardSelector input:focus-visible + span {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
 }
 .preview {
   position: relative;
@@ -320,4 +450,7 @@
   font-size: 3.2cqw;
   color: var(--slide-muted);
   text-align: center;
+}
+.small:empty {
+  position: absolute;
 }

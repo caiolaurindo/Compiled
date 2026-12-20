@@ -20,6 +20,7 @@ export interface SlideContext {
   /** Login usado nas rotas (pode ser "demo"). */
   routeLogin: string;
   restart: () => void;
+  sharePersonality: () => void;
 }
 
 const themeClass: Record<SlideTheme, string> = { dark: s.dark, accent: s.accent, neon: s.neon, deep: s.deep };

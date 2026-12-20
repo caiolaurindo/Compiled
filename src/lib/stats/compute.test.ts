@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { personalityMatrix } from "@/lib/cells/personalities";
 import { computeStats, languageShares, longestStreak, roundShares } from "./compute";
-import { archetypeFor } from "./archetype";
+import { archetypeFor, type ArchetypeInput } from "./archetype";
 import { sampleActivity } from "./sample";
 import { hourNickname, compact, shortDate, decimal } from "./labels";
 
@@ -34,15 +35,63 @@ describe("languageShares", () => {
 });
 
 describe("archetypeFor", () => {
-  const base = { favoriteWeekday: 0, peakHour: 22, longestStreak: 13, linesAdded: 48_000, linesRemoved: 19_000, repos: 9, prsMerged: 14, reviews: 6, commits: 594 };
+  const base: ArchetypeInput = { favoriteWeekday: 0, peakHour: 22, longestStreak: 13, linesAdded: 48_000, linesRemoved: 19_000, repos: 9, prsMerged: 14, reviews: 6, commits: 594 };
   it("arquiteto de segunda-feira", () => {
     expect(archetypeFor(base).title).toBe("O arquiteto de segunda-feira");
   });
   it("fim de semana", () => {
     expect(archetypeFor({ ...base, favoriteWeekday: 6 }).title).toBe("O arquiteto de fim de semana");
   });
-  it("revisor tem prioridade", () => {
-    expect(archetypeFor({ ...base, reviews: 40 }).title).toBe("O revisor de segunda-feira");
+  it("aplica a prioridade definida quando mais de uma regra é atendida", () => {
+    const all = { ...base, reviews: 12, prsMerged: 8, longestStreak: 30, repos: 15, linesAdded: 20_000, linesRemoved: 20_001 };
+    const noReviewer = { ...all, reviews: 11 };
+    const noCleaner = { ...noReviewer, linesRemoved: 20_000 };
+    const noMarathoner = { ...noCleaner, longestStreak: 29 };
+    const noExplorer = { ...noMarathoner, repos: 14 };
+    const noArchitect = { ...noExplorer, linesAdded: 19_999, linesRemoved: 0 };
+    const noNightOwl = { ...noArchitect, peakHour: 21 };
+
+    const results = [all, noReviewer, noCleaner, noMarathoner, noExplorer, noArchitect, noNightOwl].map(archetypeFor);
+    expect(results.map(role => role.id)).toEqual([
+      "reviewer", "cleaner", "marathoner", "explorer", "architect", "night-owl", "builder",
+    ]);
+    expect(results.map(role => role.reason)).toEqual([
+      "12 revisões de PR · 8 PRs mesclados",
+      "20.001 linhas removidas na amostra, mais que adicionadas",
+      "30 dias seguidos com commits",
+      "Commits em 15 repositórios",
+      "20.000 linhas adicionadas na amostra",
+      "Pico de commits na amostra: 22h",
+      "594 commits no ano",
+    ]);
+
+    const illustrations = results.map(role => personalityMatrix(role.id));
+    expect(new Set(illustrations.map(matrix => JSON.stringify(matrix))).size).toBe(7);
+    for (const matrix of illustrations) {
+      expect(matrix).toHaveLength(15);
+      for (const row of matrix) {
+        expect(row).toHaveLength(15);
+      }
+      expect(new Set(matrix.flat())).toEqual(new Set([-1, 1, 2, 3, 4]));
+    }
+  });
+
+  it.each([0, 4, 22, 23])("reconhece %sh como pico noturno", peakHour => {
+    expect(archetypeFor({ ...base, linesAdded: 0, linesRemoved: 0, peakHour }).id).toBe("night-owl");
+  });
+
+  it("usa o primeiro dia e horário na ordem cronológica quando há empate", () => {
+    const hours = Array(24).fill(0);
+    hours[5] = hours[22] = 3;
+    const stats = computeStats({
+      ...sampleActivity(2025),
+      days: [{ date: "2025-01-07", count: 3 }, { date: "2025-01-06", count: 3 }],
+      hours,
+      linesAdded: 0,
+      linesRemoved: 0,
+    });
+    expect(stats.peakHour).toBe(5);
+    expect(stats.archetype.title).toBe("O construtor de segunda-feira");
   });
 });
 

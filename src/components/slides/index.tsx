@@ -41,7 +41,10 @@ export function buildSlides(stats: YearStats): SlideDef[] {
     !!stats.highlights.favoriteProject && { id: "project", theme: "dark", render: st => <FavoriteProjectSlide stats={st} /> },
     hasShipped(stats) && { id: "shipped", theme: "dark", render: st => <ShippedSlide stats={st} /> },
     !!stats.topMonth && { id: "month", theme: "deep", render: st => <MonthSlide stats={st} /> },
-    stats.commits > 0 && { id: "archetype", theme: "neon", render: st => <ArchetypeSlide stats={st} />, duration: 8000 },
+    stats.commits > 0 && {
+      id: "archetype", theme: "neon", duration: 10000,
+      render: (st, ctx) => <ArchetypeSlide stats={st} onShare={ctx.sharePersonality} />,
+    },
   ];
   return list.filter((x): x is SlideDef => !!x);
 }

@@ -22,30 +22,36 @@ vi.mock("next/og", () => ({
   },
 }));
 
-const user = "octocard";
-const context = { params: Promise.resolve({ user }) };
-const path = "http://localhost/api/card/octocard?format=landscape&year=2025&theme=pink&tz=Asia%2FTokyo";
-
 describe("separação entre cards públicos e pessoais", () => {
-  it("não reutiliza a sessão no endereço público e bloqueia o card pessoal sem autorização", async () => {
+  it.each(["retrospective", "personality"])("isola o card público e pessoal (%s)", async variant => {
+    const user = `octocard-${variant}`;
+    const context = { params: Promise.resolve({ user }) };
+    const path = `http://localhost/api/card/${user}?format=landscape&year=2025&theme=pink&tz=Asia%2FTokyo&variant=${variant}`;
     vi.stubEnv("GITHUB_TOKEN", "public-fixture");
     try {
       vi.mocked(collectActivity).mockImplementation(async ({ token, login, year }) => ({
-        ...sampleActivity(year), login, totalCommits: token === "public-fixture" ? 10 : 42,
+        ...sampleActivity(year),
+        login,
+        totalCommits: token === "public-fixture" ? 10 : 42,
+        reviews: token === "public-fixture" ? 0 : 30,
       }));
       vi.mocked(getSession).mockResolvedValue({ login: user, token: "session-fixture" });
 
       const personal = await GET(new NextRequest(`${path}&scope=self`), context);
       expect(personal.headers.get("Cache-Control")).toBe("private, no-store");
-      expect((await personal.json()).stats.commits).toBe(42);
+      const personalProps = await personal.json();
+      expect(personalProps.variant).toBe(variant);
+      expect(personalProps.stats.commits).toBe(42);
+      expect(personalProps.stats.archetype.id).toBe("reviewer");
 
       const publicWhileSignedIn = await GET(new NextRequest(`${path}&scope=public`), context);
       const publicProps = await publicWhileSignedIn.json();
       expect(publicWhileSignedIn.headers.get("Cache-Control")).toMatch(/^public,/);
       expect(publicProps.stats.commits).toBe(10);
+      expect(publicProps.stats.archetype.id).toBe("architect");
       expect(publicProps.stats.year).toBe(2025);
       expect(publicProps.palette.label).toBe("Rosa");
-      expect(collectActivity).toHaveBeenCalledWith(expect.objectContaining({ token: "public-fixture", timeZone: "Asia/Tokyo" }));
+      expect(collectActivity).toHaveBeenCalledWith(expect.objectContaining({ login: user, token: "public-fixture", timeZone: "Asia/Tokyo" }));
 
       vi.mocked(getSession).mockResolvedValue(null);
       const anonymous = await GET(new NextRequest(`${path}&scope=public`), context);
@@ -53,6 +59,23 @@ describe("separação entre cards públicos e pessoais", () => {
       const forbidden = await GET(new NextRequest(`${path}&scope=self`), context);
       expect(forbidden.status).toBe(401);
       expect(forbidden.headers.get("Cache-Control")).toBe("private, no-store");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("só oferece o card de personalidade para anos com commits", async () => {
+    vi.stubEnv("GITHUB_TOKEN", "public-fixture");
+    try {
+      vi.mocked(collectActivity).mockImplementationOnce(async ({ login, year }) => ({
+        ...sampleActivity(year), login, totalCommits: 0, days: [],
+      }));
+      const context = { params: Promise.resolve({ user: "octocard-empty" }) };
+      const path = "http://localhost/api/card/octocard-empty?year=2025&scope=public";
+      const personality = await GET(new NextRequest(`${path}&variant=personality`), context);
+      expect(personality.status).toBe(404);
+      expect(personality.headers.get("Cache-Control")).toBe("private, no-store");
+      expect((await GET(new NextRequest(path), context)).status).toBe(200);
     } finally {
       vi.unstubAllEnvs();
     }

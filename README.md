@@ -2,7 +2,7 @@
 
 > Your year, compiled.
 
-Uma retrospectiva anual da sua atividade no GitHub, em formato de stories, com um card pronto para compartilhar.
+Uma retrospectiva anual da sua atividade no GitHub, em formato de stories, com cards da retrospectiva e da sua personalidade para compartilhar.
 
 ## Rodando
 
@@ -28,10 +28,10 @@ Abra `http://localhost:3000`. Sem nenhuma variável configurada, `/demo` já mos
 | Rota | O que faz |
 |---|---|
 | `/` | Início: digita o usuário ou entra com o GitHub |
-| `/[usuario]` | A retrospectiva em stories, com parâmetros `year`, `theme` e `tz` |
+| `/[usuario]` | A retrospectiva em stories, com parâmetros `year`, `theme` e `tz`. Use `card=personality` para abrir o card de personalidade quando o ano tiver commits. |
 | `/demo` | Retrospectiva com dados de exemplo |
 | `/api/stats/[usuario]` | Estatísticas em JSON (`?year=`, `?tz=`) |
-| `/api/card/[usuario]` | Card em PNG com os mesmos parâmetros dos stories. `format=story` (1080×1920) ou `landscape` (1200×630). Use `download=1` para baixar. |
+| `/api/card/[usuario]` | Card em PNG com os mesmos parâmetros dos stories. `format=story` (1080×1920) ou `landscape` (1200×630). Use `variant=personality` para o card de personalidade e `download=1` para baixar. |
 | `/api/auth/login`, `/callback`, `/logout` | Login com GitHub |
 
 Os temas disponíveis são `green`, `pink`, `blue` e `orange`. O verde é o padrão. Um exemplo de link compartilhável é `/demo?year=2025&theme=blue&tz=America%2FSao_Paulo`.
@@ -48,7 +48,7 @@ As rotas de estatísticas e de imagem têm limites por instância. Na Vercel tam
 - **Horário de pico e linhas**: amostra do histórico dos 8 repositórios com mais commits (até 500 commits cada), no fuso de quem vê. Commits com mais de 5.000 linhas são ignorados nas linhas.
 - **Madrugadas** conta commits entre 0h e 5h59 na mesma amostra. **Sextas** usa os commits com dia registrado. **Projeto favorito** considera apenas repositórios marcados como públicos na coleta.
 - **Linguagens**: linguagem principal de cada repositório, pesada pelos commits; as 4 maiores somam 100%.
-- **Arquétipo**: regras em `src/lib/stats/archetype.ts`.
+- **Personalidade** aparece nos anos com commits. Quando várias regras se aplicam, vale a primeira nesta ordem: revisor, faxineiro, maratonista, explorador, arquiteto e notívago. O construtor é o resultado padrão. O story e o card mostram a estatística que determinou o resultado.
 - Só números positivos aparecem: uma tela sem dado não entra na sequência.
 
 ## Scripts

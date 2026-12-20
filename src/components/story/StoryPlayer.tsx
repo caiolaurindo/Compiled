@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from "react";
 import Link from "next/link";
 import { paletteStyle, type PaletteId } from "@/lib/brand";
+import type { CardVariant } from "@/lib/card";
 import type { YearStats } from "@/types/stats";
 import { buildSlides, ShareSlide, type SlideContext, type SlideDef } from "@/components/slides";
 import s from "./player.module.css";
@@ -25,6 +26,7 @@ interface Props {
   palette: PaletteId;
   timeZone: string;
   personalCard: boolean;
+  initialCard: CardVariant;
   /** Login usado nas rotas da API (pode ser "demo"). */
   routeLogin: string;
   /** Endereço curto mostrado no card, ex.: compiled.app/caio */
@@ -33,8 +35,11 @@ interface Props {
   shareUrl: string;
 }
 
-export function StoryPlayer({ stats, palette, timeZone, personalCard, routeLogin, displayUrl, shareUrl }: Props) {
-  const [index, setIndex] = useState(0);
+export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCard, routeLogin, displayUrl, shareUrl }: Props) {
+  const storySlides = useMemo(() => buildSlides(stats), [stats]);
+  const openPersonality = initialCard === "personality" && stats.commits > 0;
+  const [index, setIndex] = useState(openPersonality ? storySlides.length : 0);
+  const [cardVariant, setCardVariant] = useState<CardVariant>(openPersonality ? "personality" : "retrospective");
   const [manualPause, setManualPause] = useState<boolean | null>(null);
   const [hidden, setHidden] = useState(false);
   const [holding, setHolding] = useState(false);
@@ -50,23 +55,37 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, routeLogin
   const held = useRef(false);
   const progressRef = useRef(0);
 
+  const sharePersonality = useCallback(() => {
+    setCardVariant("personality");
+    setIndex(storySlides.length);
+    setProgress(0);
+    progressRef.current = 0;
+  }, [storySlides.length]);
+
   const restart = useCallback(() => {
     if (audioRef.current?.readyState) audioRef.current.currentTime = 0;
+    setCardVariant("retrospective");
     setIndex(0);
     setProgress(0);
     progressRef.current = 0;
   }, []);
-  const ctx: SlideContext = useMemo(() => ({ routeLogin, restart }), [routeLogin, restart]);
+  const ctx: SlideContext = useMemo(() => ({ routeLogin, restart, sharePersonality }), [routeLogin, restart, sharePersonality]);
 
   const slides = useMemo<SlideDef[]>(
     () => [
-      ...buildSlides(stats),
+      ...storySlides,
       {
         id: "share", theme: "dark", duration: null,
-        render: st => <ShareSlide stats={st} ctx={ctx} url={displayUrl} shareUrl={shareUrl} palette={palette} timeZone={timeZone} personal={personalCard} />,
+        render: st => (
+          <ShareSlide
+            stats={st} ctx={ctx} url={displayUrl} shareUrl={shareUrl}
+            palette={palette} timeZone={timeZone} personal={personalCard}
+            variant={cardVariant} onVariantChange={setCardVariant}
+          />
+        ),
       },
     ],
-    [stats, ctx, displayUrl, shareUrl, palette, timeZone, personalCard],
+    [storySlides, ctx, displayUrl, shareUrl, palette, timeZone, personalCard, cardVariant],
   );
   const slide = slides[index];
   const duration = slide.duration === undefined ? DEFAULT_DURATION : slide.duration;
