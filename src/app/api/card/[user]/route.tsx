@@ -2,7 +2,8 @@ import { ImageResponse } from "next/og";
 import type { NextRequest } from "next/server";
 import { ShareCard, CARD_SIZE, type CardFormat } from "@/components/share/ShareCard";
 import { cardFonts } from "@/lib/card-fonts";
-import { getStats, NoTokenError, parseTimeZone, parseYear } from "@/lib/data";
+import { getStats, NoTokenError, parseTimeZone } from "@/lib/data";
+import { parseYear } from "@/lib/retrospective";
 import { GitHubError } from "@/lib/github";
 import { displayUrl } from "@/lib/site";
 

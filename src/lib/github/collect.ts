@@ -1,6 +1,14 @@
-import type { DayCount, RawActivity } from "@/types/stats";
+import type { ContributionSummary, DayCount, RawActivity } from "@/types/stats";
 import { GitHubError, graphql } from "./client";
-import { HISTORY_QUERY, YEAR_QUERY, type HistoryQueryResult, type YearQueryResult } from "./queries";
+import {
+  CONTRIBUTION_CALENDAR_QUERY,
+  HISTORY_QUERY,
+  YEAR_QUERY,
+  type ContributionCalendarFields,
+  type ContributionCalendarResult,
+  type HistoryQueryResult,
+  type YearQueryResult,
+} from "./queries";
 
 /** Quantos repositórios (os com mais commits) entram na amostra de horário e linhas. */
 const HISTORY_REPOS = 8;
@@ -22,9 +30,27 @@ function hourIn(iso: string, timeZone: string): number {
   return Number(h) % 24;
 }
 
+function yearRange(year: number) {
+  return { from: `${year}-01-01T00:00:00Z`, to: `${year}-12-31T23:59:59Z` };
+}
+
+function contributionSummary(fields: ContributionCalendarFields): ContributionSummary {
+  return {
+    total: fields.contributionCalendar.totalContributions,
+    restricted: fields.restrictedContributionsCount,
+    days: fields.contributionCalendar.weeks.flatMap(week =>
+      week.contributionDays.map(day => ({ date: day.date, count: day.contributionCount })),
+    ),
+  };
+}
+
+export async function collectContributionCalendar(token: string, login: string, year: number): Promise<ContributionSummary | undefined> {
+  const result = await graphql<ContributionCalendarResult>(token, CONTRIBUTION_CALENDAR_QUERY, { login, ...yearRange(year) });
+  return result.user ? contributionSummary(result.user.contributionsCollection) : undefined;
+}
+
 export async function collectActivity({ token, login, year, timeZone }: CollectOptions): Promise<RawActivity> {
-  const from = `${year}-01-01T00:00:00Z`;
-  const to = `${year}-12-31T23:59:59Z`;
+  const { from, to } = yearRange(year);
   const prQuery = `author:${login} is:pr is:merged merged:${year}-01-01..${year}-12-31`;
 
   const first = await graphql<YearQueryResult>(token, YEAR_QUERY, { login, from, to, prQuery, after: null });
@@ -100,6 +126,8 @@ export async function collectActivity({ token, login, year, timeZone }: CollectO
     name: user.name,
     avatarUrl: user.avatarUrl,
     year,
+    totalCommits: collection.totalCommitContributions,
+    contributions: contributionSummary(collection),
     days,
     hours,
     linesAdded,

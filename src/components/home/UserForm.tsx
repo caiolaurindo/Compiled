@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Cells } from "@/components/ui/Cells";
 import { defaultPalette, paletteIds, palettes, paletteStyle, parsePalette } from "@/lib/brand";
 import { isValidLogin } from "@/lib/github/login";
+import { DEMO_LOGIN, retrospectiveLoginPath, retrospectivePath } from "@/lib/retrospective";
 import s from "./home.module.css";
 
 const PREVIEW_GRID = [
@@ -39,7 +40,7 @@ export function UserForm({ currentYear, firstYear, sessionLogin, canLogin, login
   const [palette, setPalette] = useState(defaultPalette);
   const [error, setError] = useState<string | null>(null);
   const years = Array.from({ length: currentYear - firstYear + 1 }, (_, i) => currentYear - i);
-  const query = new URLSearchParams({ year: String(year), theme: palette });
+  const options = { year, palette };
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -50,7 +51,7 @@ export function UserForm({ currentYear, firstYear, sessionLogin, canLogin, login
     }
 
     rememberTimeZone();
-    router.push(`/${login}?${query}`);
+    router.push(retrospectivePath(login, options));
   }
 
   return (
@@ -133,9 +134,9 @@ export function UserForm({ currentYear, firstYear, sessionLogin, canLogin, login
 
         <div className={s.alt}>
           {!sessionLogin && canLogin && (
-            <span>Tem repositórios privados? <a href="/api/auth/login">Entre com o GitHub</a></span>
+            <span>Tem repositórios privados? <a href={retrospectiveLoginPath(options)} onClick={rememberTimeZone}>Entre com o GitHub</a></span>
           )}
-          <Link href={`/demo?${query}`} prefetch={false}>Ver um exemplo</Link>
+          <Link href={retrospectivePath(DEMO_LOGIN, options)} prefetch={false}>Ver um exemplo</Link>
         </div>
 
         {loginError && <p className={s.notice} role="alert">{loginError}</p>}

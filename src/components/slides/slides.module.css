@@ -7,21 +7,21 @@
   inset: 0;
   display: flex;
   flex-direction: column;
-  padding: 15cqw 7.5cqw 9cqw;
+  padding: calc(7cqw + 48px) 7.5cqw 9cqw;
   background: var(--slide-bg);
   color: var(--slide-text);
   overflow: hidden;
 }
 
-/* Paletas das células por tema: no verde, as células acesas são o verde-escuro do texto. */
-.dark,
-.deep {
+/* Paletas das células por tema: sobre o destaque, as células acesas usam os tons mais escuros. */
+.dark {
   --cell-0: var(--level-0);
 }
 .deep {
   --cell-0: var(--color-bg);
+  --cell-1: color-mix(in srgb, var(--level-1), var(--level-2));
 }
-.green {
+.accent {
   --cell-0: var(--level-4);
   --cell-1: var(--level-2);
   --cell-2: var(--level-1);
@@ -104,6 +104,10 @@
 }
 
 /* ----- grid vertical do ano ----- */
+.contributions {
+  gap: 5cqw;
+}
+
 .yearWrap {
   position: relative;
   flex: 1;
@@ -121,7 +125,7 @@
   font-family: var(--font-mono);
   font-size: 2.8cqw;
   line-height: 1;
-  color: var(--color-text-subtle);
+  color: var(--slide-muted);
 }
 .monthTop {
   color: var(--slide-text);
@@ -236,7 +240,6 @@
 
 /* ----- compartilhar ----- */
 .share {
-  padding-top: 13cqw;
   align-items: center;
   gap: 5cqw;
 }
@@ -244,7 +247,7 @@
   position: relative;
   width: 62cqw;
   aspect-ratio: 9 / 16;
-  max-height: 58cqh;
+  max-height: min(58cqh, calc(100cqh - 95cqw - 48px));
   border-radius: 2cqw;
   overflow: hidden;
   box-shadow: 0 0 0 1px var(--color-border);

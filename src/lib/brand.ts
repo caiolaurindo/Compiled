@@ -10,7 +10,7 @@ export const palettes = {
     label: "Verde",
     levels: [emptyLevel, "#0e4429", "#006d32", "#26a641", "#39d353"],
     onAccent: "#04260f",
-    onAccentMuted: "#0e4429",
+    onAccentMuted: "#092b19",
     onDeepMuted: "#9be9a8",
   },
   pink: {
@@ -24,7 +24,7 @@ export const palettes = {
     label: "Azul",
     levels: [emptyLevel, "#153d69", "#235eaa", "#559bf5", "#80bfff"],
     onAccent: "#092340",
-    onAccentMuted: "#153454",
+    onAccentMuted: "#142f4f",
     onDeepMuted: "#bbdcff",
   },
   orange: {
@@ -81,7 +81,7 @@ export const fonts = {
   mono: '"JetBrains Mono", "Fira Code", Consolas, monospace',
 } as const;
 
-export type SlideTheme = "dark" | "green" | "neon" | "deep";
+export type SlideTheme = "dark" | "accent" | "neon" | "deep";
 
 /** Símbolo da marca (variação "o ano compilando"). "." = célula vazia. */
 export const logoPattern = [

@@ -34,4 +34,13 @@ describe("paletas da retrospectiva", () => {
     expect(contrast(onAccent, levels[4])).toBeGreaterThanOrEqual(4.5);
     expect(contrast(onAccent, levels[3])).toBeGreaterThanOrEqual(4.5);
   });
+
+  it.each(paletteIds)("mantém o contraste do texto nos stories em %s", id => {
+    const { levels, onAccentMuted, onDeepMuted } = palettes[id];
+    expect(contrast(onAccentMuted, levels[3])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(onAccentMuted, levels[4])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(colors.text, levels[1])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(onDeepMuted, levels[1])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(levels[4], levels[1])).toBeGreaterThanOrEqual(4.5);
+  });
 });

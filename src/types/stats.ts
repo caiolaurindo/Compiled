@@ -13,12 +13,21 @@ export interface RepoActivity {
   language: string | null;
 }
 
+export interface ContributionSummary {
+  total: number;
+  restricted: number;
+  days: DayCount[];
+}
+
 /** Atividade bruta de um ano, como vem da coleta. Tudo o que o cálculo precisa e nada mais. */
 export interface RawActivity {
   login: string;
   name: string | null;
   avatarUrl: string | null;
   year: number;
+  /** Total anual retornado pelo GitHub, incluindo commits sem detalhamento por dia na coleta. */
+  totalCommits?: number;
+  contributions?: ContributionSummary;
   /** Commits por dia (dias sem commit podem faltar). */
   days: DayCount[];
   /** Commits por hora do dia (24 posições), no fuso de quem vê. Amostra dos repositórios principais. */
@@ -61,6 +70,7 @@ export interface YearStats {
   year: number;
 
   commits: number;
+  contributions?: { total: number; restricted: number; calendar: CalendarDay[] };
   perDay: number;
   /** Todos os dias do ano, em ordem. */
   calendar: CalendarDay[];

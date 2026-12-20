@@ -1,4 +1,22 @@
-/** Perfil, commits por repositório (com dias), reviews e PRs merged. */
+const CONTRIBUTION_CALENDAR = /* GraphQL */ `
+  restrictedContributionsCount
+  contributionCalendar {
+    totalContributions
+    weeks { contributionDays { date contributionCount } }
+  }
+`;
+
+export const CONTRIBUTION_CALENDAR_QUERY = /* GraphQL */ `
+  query Calendar($login: String!, $from: DateTime!, $to: DateTime!) {
+    user(login: $login) {
+      contributionsCollection(from: $from, to: $to) {
+        ${CONTRIBUTION_CALENDAR}
+      }
+    }
+  }
+`;
+
+/** Perfil, calendário de contribuições, commits por repositório, reviews e PRs merged. */
 export const YEAR_QUERY = /* GraphQL */ `
   query Year($login: String!, $from: DateTime!, $to: DateTime!, $prQuery: String!, $after: String) {
     user(login: $login) {
@@ -7,6 +25,7 @@ export const YEAR_QUERY = /* GraphQL */ `
       name
       avatarUrl(size: 256)
       contributionsCollection(from: $from, to: $to) {
+        ${CONTRIBUTION_CALENDAR}
         totalCommitContributions
         totalPullRequestReviewContributions
         commitContributionsByRepository(maxRepositories: 100) {
@@ -53,13 +72,25 @@ export const VIEWER_QUERY = /* GraphQL */ `
   query Viewer { viewer { login } }
 `;
 
+export interface ContributionCalendarFields {
+  restrictedContributionsCount: number;
+  contributionCalendar: {
+    totalContributions: number;
+    weeks: { contributionDays: { date: string; contributionCount: number }[] }[];
+  };
+}
+
+export interface ContributionCalendarResult {
+  user: { contributionsCollection: ContributionCalendarFields } | null;
+}
+
 export interface YearQueryResult {
   user: {
     id: string;
     login: string;
     name: string | null;
     avatarUrl: string;
-    contributionsCollection: {
+    contributionsCollection: ContributionCalendarFields & {
       totalCommitContributions: number;
       totalPullRequestReviewContributions: number;
       commitContributionsByRepository: {

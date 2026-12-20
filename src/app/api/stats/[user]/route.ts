@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { GitHubError } from "@/lib/github";
-import { getStats, NoTokenError, parseTimeZone, parseYear } from "@/lib/data";
+import { getStats, NoTokenError, parseTimeZone } from "@/lib/data";
+import { parseYear } from "@/lib/retrospective";
 
 export async function GET(request: NextRequest, ctx: RouteContext<"/api/stats/[user]">) {
   const { user } = await ctx.params;

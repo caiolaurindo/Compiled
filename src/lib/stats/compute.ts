@@ -48,12 +48,15 @@ export function languageShares(repos: RawActivity["repos"], max = 4): LanguageSh
 
 const argmax = (xs: number[]) => (xs.some(x => x > 0) ? xs.indexOf(Math.max(...xs)) : null);
 
-export function computeStats(raw: RawActivity): YearStats {
+function calendarDays(year: number, activity: DayCount[]): DayCount[] {
   const byDate = new Map<string, number>();
-  for (const d of raw.days) byDate.set(d.date, (byDate.get(d.date) ?? 0) + d.count);
-  const days: DayCount[] = daysOfYear(raw.year).map(date => ({ date, count: byDate.get(date) ?? 0 }));
+  for (const d of activity) byDate.set(d.date, (byDate.get(d.date) ?? 0) + d.count);
+  return daysOfYear(year).map(date => ({ date, count: byDate.get(date) ?? 0 }));
+}
 
-  const commits = days.reduce((a, d) => a + d.count, 0);
+export function computeStats(raw: RawActivity): YearStats {
+  const days = calendarDays(raw.year, raw.days);
+  const commits = raw.totalCommits ?? days.reduce((a, d) => a + d.count, 0);
   const lastDay = raw.asOf && raw.asOf.startsWith(String(raw.year)) ? raw.asOf : `${raw.year}-12-31`;
   const elapsed = daysBetween(`${raw.year}-01-01`, lastDay) + 1;
 
@@ -78,6 +81,13 @@ export function computeStats(raw: RawActivity): YearStats {
     avatarUrl: raw.avatarUrl,
     year: raw.year,
     commits,
+    ...(raw.contributions && {
+      contributions: {
+        total: raw.contributions.total,
+        restricted: raw.contributions.restricted,
+        calendar: levelsFor(calendarDays(raw.year, raw.contributions.days)),
+      },
+    }),
     perDay: elapsed > 0 ? commits / elapsed : 0,
     calendar: levelsFor(days),
     longestStreak: streak,

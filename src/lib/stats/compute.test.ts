@@ -76,4 +76,35 @@ describe("computeStats com os dados de demonstração", () => {
     expect(s.archetype.title).toBe("O arquiteto de segunda-feira");
     expect(s.calendar).toHaveLength(365);
   });
+
+  it("usa o total anual sem atribuir commits a dias que não foram detalhados", () => {
+    const stats = computeStats({
+      ...sampleActivity(2025),
+      totalCommits: 1200,
+      days: [{ date: "2025-03-18", count: 615 }],
+    });
+    expect(stats.commits).toBe(1200);
+    expect(stats.perDay).toBeCloseTo(1200 / 365);
+    expect(stats.peakDay).toEqual({ date: "2025-03-18", count: 615 });
+    expect(stats.calendar.reduce((sum, day) => sum + day.count, 0)).toBe(615);
+  });
+
+  it("mantém o calendário do GitHub separado do calendário de commits", () => {
+    const stats = computeStats({
+      ...sampleActivity(2026),
+      totalCommits: 651,
+      days: [{ date: "2026-03-18", count: 3 }],
+      contributions: {
+        total: 933,
+        restricted: 199,
+        days: [{ date: "2026-03-18", count: 8 }, { date: "2025-12-31", count: 4 }],
+      },
+    });
+    expect(stats.commits).toBe(651);
+    expect(stats.peakDay?.count).toBe(3);
+    expect(stats.contributions?.total).toBe(933);
+    expect(stats.contributions?.restricted).toBe(199);
+    expect(stats.contributions?.calendar.find(day => day.date === "2026-03-18")?.count).toBe(8);
+    expect(stats.contributions?.calendar).toHaveLength(365);
+  });
 });

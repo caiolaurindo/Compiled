@@ -44,7 +44,7 @@ Regra: em fundo escuro, os números de destaque são `--level-4`. Em fundo verde
 
 ### Paletas da retrospectiva
 
-A prévia da página inicial oferece Verde, Rosa, Azul e Laranja. Cada paleta usa o mesmo nível 0 neutro e quatro intensidades de atividade. As cores ficam em `src/lib/brand.ts`, que também fornece os valores das variáveis CSS usados na prévia. O verde é a paleta padrão e a cor dos logos oficiais e do favicon.
+A página inicial oferece Verde, Rosa, Azul e Laranja. Cada paleta usa o mesmo nível 0 neutro e quatro intensidades de atividade. As cores ficam em `src/lib/brand.ts`, que fornece as variáveis CSS da prévia e dos stories. O verde é a paleta padrão e a cor dos logos oficiais e do favicon.
 
 ## Tipografia
 
@@ -58,9 +58,9 @@ Cada slide usa uma classe de tema, definida em `src/styles/tokens.css`:
 | Classe | Fundo | Quando usar |
 |---|---|---|
 | `slide-theme-dark` | `#0d1117` | Padrão, números grandes |
-| `slide-theme-green` | `#26a641` | Revelações (dia favorito, linguagem) |
-| `slide-theme-neon` | `#39d353` | O slide mais importante (máximo um) |
-| `slide-theme-deep` | `#0e4429` | Transições, arquétipo |
+| `slide-theme-accent` | Nível 3 da paleta escolhida | Revelações (dia favorito, sequência) |
+| `slide-theme-neon` | Nível 4 da paleta escolhida | O slide mais importante (máximo um) |
+| `slide-theme-deep` | Nível 1 da paleta escolhida | Transições, estatísticas de apoio |
 
 ## Não fazer
 

@@ -1,15 +1,27 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from "react";
 import Link from "next/link";
+import { paletteStyle, type PaletteId } from "@/lib/brand";
 import type { YearStats } from "@/types/stats";
 import { buildSlides, ShareSlide, type SlideContext, type SlideDef } from "@/components/slides";
 import s from "./player.module.css";
 
 const DEFAULT_DURATION = 6500;
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+
+function subscribeToMotion(onChange: () => void) {
+  const query = window.matchMedia(REDUCED_MOTION);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+const prefersReducedMotion = () => window.matchMedia(REDUCED_MOTION).matches;
+const initialMotionPreference = () => false;
 
 interface Props {
   stats: YearStats;
+  palette: PaletteId;
   /** Login usado nas rotas da API (pode ser "demo"). */
   routeLogin: string;
   /** Endereço curto mostrado no card, ex.: compiled.app/caio */
@@ -18,18 +30,14 @@ interface Props {
   shareUrl: string;
 }
 
-const textColor: Record<SlideDef["theme"], string> = {
-  dark: "var(--color-text)",
-  deep: "var(--color-text)",
-  green: "var(--color-on-accent)",
-  neon: "var(--color-on-accent)",
-};
-
-export function StoryPlayer({ stats, routeLogin, displayUrl, shareUrl }: Props) {
+export function StoryPlayer({ stats, palette, routeLogin, displayUrl, shareUrl }: Props) {
   const [index, setIndex] = useState(0);
-  const [userPaused, setPaused] = useState(false);
+  const [manualPause, setManualPause] = useState<boolean | null>(null);
   const [hidden, setHidden] = useState(false);
-  const paused = userPaused || hidden;
+  const [holding, setHolding] = useState(false);
+  const reducedMotion = useSyncExternalStore(subscribeToMotion, prefersReducedMotion, initialMotionPreference);
+  const userPaused = manualPause ?? reducedMotion;
+  const paused = userPaused || hidden || holding;
   const [progress, setProgress] = useState(0);
   const holdTimer = useRef<number | null>(null);
   const held = useRef(false);
@@ -47,6 +55,10 @@ export function StoryPlayer({ stats, routeLogin, displayUrl, shareUrl }: Props) 
   );
   const slide = slides[index];
   const duration = slide.duration === undefined ? DEFAULT_DURATION : slide.duration;
+  const togglePause = useCallback(
+    () => setManualPause(value => !(value ?? reducedMotion)),
+    [reducedMotion],
+  );
 
   const go = useCallback((delta: number) => {
     setIndex(i => Math.max(0, Math.min(slides.length - 1, i + delta)));
@@ -75,36 +87,67 @@ export function StoryPlayer({ stats, routeLogin, displayUrl, shareUrl }: Props) 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "ArrowRight") go(1);
       else if (e.key === "ArrowLeft") go(-1);
-      else if (e.key === " " && (e.target as HTMLElement).tagName !== "BUTTON") { e.preventDefault(); setPaused(p => !p); }
+      else if (e.key === " " && !e.repeat && duration !== null && !(e.target instanceof Element && e.target.closest("button, a, input, select, textarea, [contenteditable]"))) {
+        e.preventDefault();
+        togglePause();
+      }
     };
     const onVis = () => setHidden(document.hidden);
     window.addEventListener("keydown", onKey);
     document.addEventListener("visibilitychange", onVis);
     return () => { window.removeEventListener("keydown", onKey); document.removeEventListener("visibilitychange", onVis); };
-  }, [go]);
+  }, [go, duration, togglePause]);
 
   // Segurar pausa; soltar retoma. Um toque rápido navega.
+  useEffect(() => () => { if (holdTimer.current !== null) clearTimeout(holdTimer.current); }, []);
+
   const onDown = () => {
     held.current = false;
-    holdTimer.current = window.setTimeout(() => { held.current = true; setPaused(true); }, 220);
+    holdTimer.current = window.setTimeout(() => {
+      holdTimer.current = null;
+      held.current = true;
+      setHolding(true);
+    }, 220);
   };
-  const onUp = (delta: number) => {
-    if (holdTimer.current) clearTimeout(holdTimer.current);
-    if (held.current) { held.current = false; setPaused(false); return; }
-    go(delta);
+  const stopHolding = () => {
+    if (holdTimer.current !== null) clearTimeout(holdTimer.current);
+    holdTimer.current = null;
+    setHolding(false);
+  };
+  const onNavClick = (event: MouseEvent, delta: number) => {
+    if (!held.current || event.detail === 0) go(delta);
+    held.current = false;
   };
 
   return (
-    <main className={s.page}>
-      <div className={s.stage} style={{ color: textColor[slide.theme] }}>
+    <main className={s.page} style={paletteStyle(palette) as CSSProperties}>
+      <div className={`${s.stage} slide-theme-${slide.theme}`}>
         <div key={slide.id} className={s.slideHost}>
           {slide.render(stats, ctx)}
         </div>
 
         {slide.id !== "share" && (
           <div className={s.nav}>
-            <button type="button" className={s.prev} aria-label="Tela anterior" onPointerDown={onDown} onPointerUp={() => onUp(-1)} onPointerLeave={() => holdTimer.current && clearTimeout(holdTimer.current)} />
-            <button type="button" className={s.next} aria-label="Próxima tela" onPointerDown={onDown} onPointerUp={() => onUp(1)} onPointerLeave={() => holdTimer.current && clearTimeout(holdTimer.current)} />
+            <button
+              type="button"
+              className={s.prev}
+              aria-label="Tela anterior"
+              onClick={e => onNavClick(e, -1)}
+              onPointerDown={onDown}
+              onPointerUp={stopHolding}
+              onPointerLeave={stopHolding}
+              onPointerCancel={stopHolding}
+            />
+            <button
+              type="button"
+              className={s.next}
+              aria-label="Próxima tela"
+              onClick={e => onNavClick(e, 1)}
+              onPointerDown={onDown}
+              onPointerUp={stopHolding}
+              onPointerLeave={stopHolding}
+              onPointerCancel={stopHolding}
+            />
           </div>
         )}
 
@@ -116,13 +159,20 @@ export function StoryPlayer({ stats, routeLogin, displayUrl, shareUrl }: Props) 
               </div>
             ))}
           </div>
-          <div className={`${s.meta} ${paused ? s.paused : ""}`}>
+          <div className={s.meta}>
             <span>
-              {paused ? "pausado" : `${index + 1} de ${slides.length}`}
+              {index + 1} de {slides.length}
             </span>
-            <Link href="/" className={s.close} aria-label="Fechar">
-              ×
-            </Link>
+            <div className={s.controls}>
+              {duration !== null && (
+                <button type="button" className={s.control} onClick={togglePause}>
+                  {userPaused ? "Continuar" : "Pausar"}
+                </button>
+              )}
+              <Link href="/" className={`${s.control} ${s.close}`} aria-label="Fechar">
+                ×
+              </Link>
+            </div>
           </div>
         </div>
       </div>

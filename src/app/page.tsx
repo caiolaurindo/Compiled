@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/ui/Cells";
 import { UserForm } from "@/components/home/UserForm";
 import { getSession } from "@/lib/session";
-import { currentYear, FIRST_YEAR } from "@/lib/data";
+import { currentYear, FIRST_YEAR } from "@/lib/retrospective";
 import s from "@/components/home/home.module.css";
 
 export default async function Home(props: PageProps<"/">) {

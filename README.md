@@ -36,7 +36,8 @@ Abra `http://localhost:3000`. Sem nenhuma variável configurada, `/demo` já mos
 
 ## Como os números são calculados
 
-- **Commits**: soma dos commits por dia em cada repositório (`commitContributionsByRepository`), a mesma base do grid de contribuições, mas só commits.
+- **Commits** usa o total anual de commits informado pelo GitHub (`totalCommitContributions`). O calendário e as métricas por dia usam os commits detalhados por repositório (`commitContributionsByRepository`).
+- **Contribuições** mostra o total e o calendário do GitHub para o ano selecionado, incluindo PRs, issues, revisões e atividades privadas que o GitHub disponibiliza de forma anônima. Quem entra com o GitHub continua tendo acesso ao calendário público caso a sessão retorne um total menor.
 - **Sequência, dia favorito, mês top, pico**: a partir dos commits por dia.
 - **Horário de pico e linhas**: amostra do histórico dos 8 repositórios com mais commits (até 500 commits cada), no fuso de quem vê. Commits com mais de 5.000 linhas são ignorados nas linhas.
 - **Linguagens**: linguagem principal de cada repositório, pesada pelos commits; as 4 maiores somam 100%.

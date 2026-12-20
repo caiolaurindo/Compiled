@@ -10,7 +10,7 @@ export function StreakSlide({ stats }: SlideProps) {
   const rows = Math.ceil(shown / cols);
   const matrix = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => (r * cols + c < shown ? 4 : -1)));
   return (
-    <SlideFrame theme="green" label={`Maior sequência: ${streak.length} dias`}>
+    <SlideFrame theme="accent" label={`Maior sequência: ${streak.length} dias`}>
       <p className={s.lead}>Sua maior sequência</p>
       <div className={s.huge} style={{ marginTop: "6cqw" }}>
         {streak.length}
