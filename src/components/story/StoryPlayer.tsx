@@ -9,6 +9,7 @@ import s from "./player.module.css";
 
 const DEFAULT_DURATION = 6500;
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+const SOUNDTRACK = "/audio/retrospectiva.m4a";
 
 function subscribeToMotion(onChange: () => void) {
   const query = window.matchMedia(REDUCED_MOTION);
@@ -37,6 +38,10 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, routeLogin
   const [manualPause, setManualPause] = useState<boolean | null>(null);
   const [hidden, setHidden] = useState(false);
   const [holding, setHolding] = useState(false);
+  const [audioEnabled, setAudioEnabled] = useState(true);
+  const [audioBlocked, setAudioBlocked] = useState(false);
+  const [audioFailed, setAudioFailed] = useState(false);
+  const audioRef = useRef<HTMLAudioElement>(null);
   const reducedMotion = useSyncExternalStore(subscribeToMotion, prefersReducedMotion, initialMotionPreference);
   const userPaused = manualPause ?? reducedMotion;
   const paused = userPaused || hidden || holding;
@@ -45,7 +50,12 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, routeLogin
   const held = useRef(false);
   const progressRef = useRef(0);
 
-  const restart = useCallback(() => { setIndex(0); setProgress(0); progressRef.current = 0; }, []);
+  const restart = useCallback(() => {
+    if (audioRef.current?.readyState) audioRef.current.currentTime = 0;
+    setIndex(0);
+    setProgress(0);
+    progressRef.current = 0;
+  }, []);
   const ctx: SlideContext = useMemo(() => ({ routeLogin, restart }), [routeLogin, restart]);
 
   const slides = useMemo<SlideDef[]>(
@@ -60,10 +70,55 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, routeLogin
   );
   const slide = slides[index];
   const duration = slide.duration === undefined ? DEFAULT_DURATION : slide.duration;
-  const togglePause = useCallback(
-    () => setManualPause(value => !(value ?? reducedMotion)),
-    [reducedMotion],
-  );
+  const sharing = slide.id === "share";
+  const soundOn = audioEnabled && !audioBlocked;
+  const soundAction = audioFailed ? "Tentar ligar o som" : soundOn ? "Desligar som" : "Ativar som";
+  const pauseAction = userPaused ? "Continuar" : "Pausar";
+
+  const playAudio = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio || !audio.paused) return;
+    if (!audio.getAttribute("src")) audio.src = SOUNDTRACK;
+    void audio.play().catch((error: unknown) => {
+      if ((error instanceof DOMException && error.name === "AbortError") || audioRef.current !== audio) return;
+      if (error instanceof DOMException && error.name === "NotAllowedError") {
+        setAudioBlocked(true);
+        return;
+      }
+      audio.removeAttribute("src");
+      audio.load();
+      setAudioBlocked(false);
+      setAudioEnabled(false);
+      setAudioFailed(true);
+    });
+  }, []);
+
+  function toggleAudio() {
+    setAudioFailed(false);
+    if (audioBlocked && !paused) {
+      playAudio();
+      return;
+    }
+    if (audioEnabled) audioRef.current?.pause();
+    else if (!paused && !sharing) playAudio();
+    setAudioEnabled(!audioEnabled);
+  }
+
+  const togglePause = useCallback(() => {
+    if (userPaused && audioEnabled && !hidden && !holding && !sharing) playAudio();
+    if (!userPaused) audioRef.current?.pause();
+    setManualPause(!userPaused);
+  }, [userPaused, audioEnabled, hidden, holding, sharing, playAudio]);
+
+  useEffect(() => {
+    if (!audioEnabled || paused || sharing || (manualPause === null && prefersReducedMotion())) audioRef.current?.pause();
+    else if (!audioBlocked) playAudio();
+  }, [audioEnabled, audioBlocked, paused, sharing, manualPause, playAudio]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    return () => audio?.pause();
+  }, []);
 
   const go = useCallback((delta: number) => {
     setIndex(i => Math.max(0, Math.min(slides.length - 1, i + delta)));
@@ -90,6 +145,7 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, routeLogin
   // Teclado e aba escondida.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && audioEnabled && audioBlocked && !paused && !sharing) playAudio();
       if (e.key === "ArrowRight") go(1);
       else if (e.key === "ArrowLeft") go(-1);
       else if (e.key === " " && !e.repeat && duration !== null && !(e.target instanceof Element && e.target.closest("button, a, input, select, textarea, [contenteditable]"))) {
@@ -97,11 +153,14 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, routeLogin
         togglePause();
       }
     };
-    const onVis = () => setHidden(document.hidden);
+    const onVis = () => {
+      if (document.hidden) audioRef.current?.pause();
+      setHidden(document.hidden);
+    };
     window.addEventListener("keydown", onKey);
     document.addEventListener("visibilitychange", onVis);
     return () => { window.removeEventListener("keydown", onKey); document.removeEventListener("visibilitychange", onVis); };
-  }, [go, duration, togglePause]);
+  }, [go, duration, togglePause, audioEnabled, audioBlocked, paused, sharing, playAudio]);
 
   // Segurar pausa; soltar retoma. Um toque rápido navega.
   useEffect(() => () => { if (holdTimer.current !== null) clearTimeout(holdTimer.current); }, []);
@@ -120,12 +179,16 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, routeLogin
     setHolding(false);
   };
   const onNavClick = (event: MouseEvent, delta: number) => {
-    if (!held.current || event.detail === 0) go(delta);
+    if (!held.current || event.detail === 0) {
+      if (audioEnabled && audioBlocked && !paused) playAudio();
+      go(delta);
+    }
     held.current = false;
   };
 
   return (
     <main className={s.page} style={paletteStyle(palette) as CSSProperties}>
+      <audio ref={audioRef} loop preload="none" onPlaying={() => setAudioBlocked(false)} />
       <div className={`${s.stage} slide-theme-${slide.theme}`}>
         <div key={slide.id} className={s.slideHost}>
           {slide.render(stats, ctx)}
@@ -169,9 +232,35 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, routeLogin
               {index + 1} de {slides.length}
             </span>
             <div className={s.controls}>
+              {!sharing && (
+                <button type="button" className={s.control} onClick={toggleAudio} aria-label="Trilha sonora" aria-pressed={soundOn} title={soundAction}>
+                  <svg className={s.controlIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    {soundOn ? (
+                      <>
+                        <path d="M3 9h4l5-4v14l-5-4H3z" />
+                        <path d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" />
+                      </>
+                    ) : (
+                      <path d="m3 3 18 18M9.5 7 12 5v4.5m0 5.5v4l-5-4H3V9h3" />
+                    )}
+                  </svg>
+                </button>
+              )}
+              <span className="visually-hidden" role="status">
+                {audioFailed ? "Não deu para tocar a trilha sonora. Tente ligar o som novamente." : ""}
+              </span>
               {duration !== null && (
-                <button type="button" className={s.control} onClick={togglePause}>
-                  {userPaused ? "Continuar" : "Pausar"}
+                <button type="button" className={s.control} onClick={togglePause} aria-label={pauseAction} title={pauseAction}>
+                  <svg className={s.controlIcon} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    {userPaused ? (
+                      <path d="M8 4.8a1 1 0 0 0-1.5.9v12.6a1 1 0 0 0 1.5.9l10.5-6.3a1 1 0 0 0 0-1.8z" />
+                    ) : (
+                      <>
+                        <rect x="6" y="5" width="4" height="14" rx="1" />
+                        <rect x="14" y="5" width="4" height="14" rx="1" />
+                      </>
+                    )}
+                  </svg>
                 </button>
               )}
               <Link href="/" className={`${s.control} ${s.close}`} aria-label="Fechar">

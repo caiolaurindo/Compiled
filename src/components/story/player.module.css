@@ -97,6 +97,7 @@
   pointer-events: auto;
   display: grid;
   place-items: center;
+  min-width: 44px;
   min-height: 44px;
   padding: 0 2cqw;
   border: 0;
@@ -105,8 +106,12 @@
   cursor: pointer;
 }
 
+.controlIcon {
+  width: 20px;
+  height: 20px;
+}
+
 .close {
-  min-width: 44px;
   font-size: max(6cqw, 24px);
   line-height: 1;
 }
