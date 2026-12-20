@@ -241,23 +241,25 @@
 /* ----- compartilhar ----- */
 .share {
   align-items: center;
-  gap: 5cqw;
+  gap: 2.5cqw;
+  padding-bottom: 4cqw;
 }
 .preview {
   position: relative;
   width: 62cqw;
   aspect-ratio: 9 / 16;
-  max-height: min(58cqh, calc(100cqh - 95cqw - 48px));
+  max-height: 58cqh;
+  min-height: 0;
   border-radius: 2cqw;
   overflow: hidden;
   box-shadow: 0 0 0 1px var(--color-border);
-  flex: none;
+  flex: 0 1 auto;
 }
 .preview > div {
   position: absolute;
   top: 0;
-  left: 0;
-  transform-origin: 0 0;
+  left: 50%;
+  transform-origin: center top;
 }
 .actions {
   display: flex;
@@ -298,4 +300,5 @@
   font-family: var(--font-mono);
   font-size: 3.2cqw;
   color: var(--slide-muted);
+  text-align: center;
 }

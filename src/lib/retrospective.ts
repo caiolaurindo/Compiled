@@ -26,8 +26,10 @@ function retrospectiveQuery({ year, palette }: RetrospectiveOptions): URLSearchP
   return new URLSearchParams({ year: String(year), theme: palette });
 }
 
-export function retrospectivePath(login: string, options: RetrospectiveOptions): string {
-  return `/${encodeURIComponent(login)}?${retrospectiveQuery(options)}`;
+export function retrospectivePath(login: string, options: RetrospectiveOptions & { timeZone?: string }): string {
+  const query = retrospectiveQuery(options);
+  if (options.timeZone) query.set("tz", options.timeZone);
+  return `/${encodeURIComponent(login)}?${query}`;
 }
 
 export function retrospectiveLoginPath(options: RetrospectiveOptions): string {

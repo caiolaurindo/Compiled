@@ -1,32 +1,40 @@
 import { ImageResponse } from "next/og";
 import type { NextRequest } from "next/server";
-import { ShareCard, CARD_SIZE, type CardFormat } from "@/components/share/ShareCard";
+import { ShareCard } from "@/components/share/ShareCard";
+import { CARD_SIZE } from "@/lib/card";
+import { palettes } from "@/lib/brand";
 import { cardFonts } from "@/lib/card-fonts";
-import { getStats, NoTokenError, parseTimeZone } from "@/lib/data";
-import { parseYear } from "@/lib/retrospective";
-import { GitHubError } from "@/lib/github";
+import { getStats, parseTimeZone } from "@/lib/data";
+import { DEMO_LOGIN, parseRetrospectiveOptions } from "@/lib/retrospective";
+import { enforceRateLimit } from "@/lib/rate-limit";
+import { apiFailure, PRIVATE_NO_STORE } from "@/lib/api-error";
 import { displayUrl } from "@/lib/site";
 
 export async function GET(request: NextRequest, ctx: RouteContext<"/api/card/[user]">) {
   const { user } = await ctx.params;
   const params = request.nextUrl.searchParams;
-  const format: CardFormat = params.get("format") === "landscape" ? "landscape" : "story";
-  const year = parseYear(params.get("year"));
+  const format = params.get("format") === "landscape" ? "landscape" : "story";
+  const { year, palette } = parseRetrospectiveOptions(params);
+  const scope = params.get("scope") === "self" ? "self" : "public";
 
   let stats;
   try {
-    stats = await getStats(user, year, parseTimeZone(params.get("tz")));
+    enforceRateLimit("card", request.headers);
+    stats = await getStats(user, year, parseTimeZone(params.get("tz")), scope);
   } catch (e) {
-    if (e instanceof GitHubError) return new Response(e.message, { status: e.kind === "not_found" ? 404 : e.status });
-    if (e instanceof NoTokenError) return new Response(e.message, { status: 503 });
+    const failure = apiFailure(e);
+    if (failure) return new Response(failure.message, failure);
     throw e;
   }
 
   const { width, height } = CARD_SIZE[format];
-  const headers: Record<string, string> = { "Cache-Control": "public, max-age=3600, s-maxage=3600" };
-  if (params.has("download")) headers["Content-Disposition"] = `attachment; filename="compiled-${stats.login}-${year}-${format}.png"`;
+  const login = user.toLowerCase() === DEMO_LOGIN ? DEMO_LOGIN : stats.login;
+  const headers: Record<string, string> = {
+    "Cache-Control": params.get("scope") === "public" ? "public, max-age=300, s-maxage=900" : PRIVATE_NO_STORE,
+  };
+  if (params.has("download")) headers["Content-Disposition"] = `attachment; filename="compiled-${login}-${year}-${format}.png"`;
 
-  return new ImageResponse(<ShareCard stats={stats} format={format} url={displayUrl(`/${stats.login}`)} />, {
+  return new ImageResponse(<ShareCard stats={stats} format={format} url={displayUrl(`/${login}`)} palette={palettes[palette]} />, {
     width,
     height,
     fonts: await cardFonts(),

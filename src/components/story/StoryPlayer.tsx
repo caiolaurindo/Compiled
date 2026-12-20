@@ -22,6 +22,8 @@ const initialMotionPreference = () => false;
 interface Props {
   stats: YearStats;
   palette: PaletteId;
+  timeZone: string;
+  personalCard: boolean;
   /** Login usado nas rotas da API (pode ser "demo"). */
   routeLogin: string;
   /** Endereço curto mostrado no card, ex.: compiled.app/caio */
@@ -30,7 +32,7 @@ interface Props {
   shareUrl: string;
 }
 
-export function StoryPlayer({ stats, palette, routeLogin, displayUrl, shareUrl }: Props) {
+export function StoryPlayer({ stats, palette, timeZone, personalCard, routeLogin, displayUrl, shareUrl }: Props) {
   const [index, setIndex] = useState(0);
   const [manualPause, setManualPause] = useState<boolean | null>(null);
   const [hidden, setHidden] = useState(false);
@@ -49,9 +51,12 @@ export function StoryPlayer({ stats, palette, routeLogin, displayUrl, shareUrl }
   const slides = useMemo<SlideDef[]>(
     () => [
       ...buildSlides(stats),
-      { id: "share", theme: "dark", duration: null, render: st => <ShareSlide stats={st} ctx={ctx} url={displayUrl} shareUrl={shareUrl} /> },
+      {
+        id: "share", theme: "dark", duration: null,
+        render: st => <ShareSlide stats={st} ctx={ctx} url={displayUrl} shareUrl={shareUrl} palette={palette} timeZone={timeZone} personal={personalCard} />,
+      },
     ],
-    [stats, ctx, displayUrl, shareUrl],
+    [stats, ctx, displayUrl, shareUrl, palette, timeZone, personalCard],
   );
   const slide = slides[index];
   const duration = slide.duration === undefined ? DEFAULT_DURATION : slide.duration;

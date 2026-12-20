@@ -20,7 +20,7 @@ Abra `http://localhost:3000`. Sem nenhuma variável configurada, `/demo` já mos
 |---|---|
 | `NEXT_PUBLIC_SITE_URL` | Endereço público (OAuth e links do card) |
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | OAuth App, com callback em `<site>/api/auth/callback` |
-| `GITHUB_TOKEN` | Token do servidor para abrir perfis públicos sem login |
+| `GITHUB_TOKEN` | Token do servidor com acesso de leitura somente a repositórios públicos. Também gera as prévias sociais. |
 | `SESSION_SECRET` | Segredo da sessão (`openssl rand -base64 32`) |
 
 ## Rotas
@@ -28,11 +28,17 @@ Abra `http://localhost:3000`. Sem nenhuma variável configurada, `/demo` já mos
 | Rota | O que faz |
 |---|---|
 | `/` | Início: digita o usuário ou entra com o GitHub |
-| `/[usuario]` | A retrospectiva em stories (`?year=2025` para outro ano) |
+| `/[usuario]` | A retrospectiva em stories, com parâmetros `year`, `theme` e `tz` |
 | `/demo` | Retrospectiva com dados de exemplo |
 | `/api/stats/[usuario]` | Estatísticas em JSON (`?year=`, `?tz=`) |
-| `/api/card/[usuario]` | Card em PNG (`?format=story` 1080×1920 ou `landscape` 1200×630, `&download=1`) |
+| `/api/card/[usuario]` | Card em PNG com os mesmos parâmetros dos stories. `format=story` (1080×1920) ou `landscape` (1200×630). Use `download=1` para baixar. |
 | `/api/auth/login`, `/callback`, `/logout` | Login com GitHub |
+
+Os temas disponíveis são `green`, `pink`, `blue` e `orange`. O verde é o padrão. Um exemplo de link compartilhável é `/demo?year=2025&theme=blue&tz=America%2FSao_Paulo`.
+
+As imagens de prévia das redes sociais usam `scope=public` e são geradas sem usar a sessão. Ao baixar ou compartilhar o arquivo do seu próprio perfil após entrar com o GitHub, o card usa `scope=self`, exige a sessão do titular e pode incluir atividade privada. O link da retrospectiva preserva ano, tema e fuso, e cada visita recebe os dados disponíveis para aquela sessão.
+
+As rotas de estatísticas e de imagem têm limites por instância. Na Vercel também há limite por cliente com base no cabeçalho de IP da plataforma. Consultas novas ao GitHub têm um limite separado. Respostas `429` incluem `Retry-After`. Em uma implantação com várias instâncias, esses limites se aplicam individualmente a cada uma.
 
 ## Como os números são calculados
 
@@ -47,7 +53,7 @@ Abra `http://localhost:3000`. Sem nenhuma variável configurada, `/demo` já mos
 ## Scripts
 
 - `npm run dev`, `npm run build`, `npm start`
-- `npm test`: testes do cálculo das estatísticas
+- `npm test` roda os testes de estatísticas, autenticação, cards e limites de requisição.
 - `npm run lint`: checagem de tipos
 - `npm run brand`: regera os logos em `public/brand`
 
