@@ -3,10 +3,12 @@ import { GitHubError, graphql } from "./client";
 import {
   CONTRIBUTION_CALENDAR_QUERY,
   HISTORY_QUERY,
+  REPOSITORY_DAYS_QUERY,
   YEAR_QUERY,
   type ContributionCalendarFields,
   type ContributionCalendarResult,
   type HistoryQueryResult,
+  type RepositoryDaysResult,
   type YearQueryResult,
 } from "./queries";
 
@@ -14,8 +16,6 @@ import {
 const HISTORY_REPOS = 8;
 /** Páginas de 100 commits lidas por repositório na amostra. */
 const HISTORY_PAGES = 5;
-/** Páginas extras de dias por repositório (100 dias cada). */
-const MAX_DAY_PAGES = 4;
 
 export interface CollectOptions {
   token: string;
@@ -23,11 +23,6 @@ export interface CollectOptions {
   year: number;
   /** Fuso para o horário de pico, ex.: America/Sao_Paulo */
   timeZone: string;
-}
-
-function hourIn(iso: string, timeZone: string): number {
-  const h = new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone }).format(new Date(iso));
-  return Number(h) % 24;
 }
 
 function yearRange(year: number) {
@@ -53,7 +48,7 @@ export async function collectActivity({ token, login, year, timeZone }: CollectO
   const { from, to } = yearRange(year);
   const prQuery = `author:${login} is:pr is:merged merged:${year}-01-01..${year}-12-31`;
 
-  const first = await graphql<YearQueryResult>(token, YEAR_QUERY, { login, from, to, prQuery, after: null });
+  const first = await graphql<YearQueryResult>(token, YEAR_QUERY, { login, from, to, prQuery });
   const user = first.user;
   if (!user) throw new GitHubError("Usuário não encontrado.", 404, "not_found");
 
@@ -62,38 +57,46 @@ export async function collectActivity({ token, login, year, timeZone }: CollectO
     name: r.repository.name,
     owner: r.repository.owner.login,
     full: r.repository.nameWithOwner,
+    isPublic: r.repository.visibility === "PUBLIC",
     language: r.repository.primaryLanguage?.name ?? null,
-    nodes: [...r.contributions.nodes],
-    page: r.contributions.pageInfo,
+    days: new Map(r.contributions.nodes.map(node => [node.occurredAt.slice(0, 10), node.commitCount])),
+    needsMoreDays: r.contributions.pageInfo.hasNextPage,
   }));
 
-  // Repositórios com mais de 100 dias de commit: busca as próximas páginas.
-  // O cursor da conexão é posicional, então o mesmo `after` serve para todos.
-  for (let page = 0; page < MAX_DAY_PAGES; page++) {
-    const pending = repos.filter(r => r.page.hasNextPage && r.page.endCursor);
-    if (!pending.length) break;
-    const next = await graphql<YearQueryResult>(token, YEAR_QUERY, { login, from, to, prQuery, after: pending[0].page.endCursor });
-    const byName = new Map(next.user?.contributionsCollection.commitContributionsByRepository.map(r => [r.repository.nameWithOwner, r.contributions]) ?? []);
-    for (const r of pending) {
-      const more = byName.get(r.full);
-      if (more) { r.nodes.push(...more.nodes); r.page = more.pageInfo; } else r.page = { hasNextPage: false, endCursor: null };
+  if (repos.some(repo => repo.needsMoreDays)) {
+    // Cada trimestre cabe em uma página de 100 dias por repositório.
+    const quarters = await Promise.all([0, 3, 6, 9].map(month =>
+      graphql<RepositoryDaysResult>(token, REPOSITORY_DAYS_QUERY, {
+        login,
+        from: new Date(Date.UTC(year, month, 1)).toISOString(),
+        to: new Date(Date.UTC(year, month + 3, 1) - 1).toISOString(),
+      }),
+    ));
+    const byName = new Map(repos.map(repo => [repo.full, repo]));
+    for (const quarter of quarters) {
+      for (const result of quarter.user?.contributionsCollection.commitContributionsByRepository ?? []) {
+        const repo = byName.get(result.repository.nameWithOwner);
+        if (!repo?.needsMoreDays) continue;
+        for (const node of result.contributions.nodes) repo.days.set(node.occurredAt.slice(0, 10), node.commitCount);
+      }
     }
   }
 
   const dayMap = new Map<string, number>();
   const repoActivity = repos.map(r => {
     let commits = 0;
-    for (const n of r.nodes) {
-      const date = n.occurredAt.slice(0, 10);
-      dayMap.set(date, (dayMap.get(date) ?? 0) + n.commitCount);
-      commits += n.commitCount;
+    for (const [date, count] of r.days) {
+      if (!date.startsWith(`${year}-`)) continue;
+      dayMap.set(date, (dayMap.get(date) ?? 0) + count);
+      commits += count;
     }
-    return { name: r.full, commits, language: r.language, owner: r.owner, repo: r.name };
+    return { name: r.full, commits, language: r.language, isPublic: r.isPublic, owner: r.owner, repo: r.name };
   });
   const days: DayCount[] = [...dayMap].map(([date, count]) => ({ date, count }));
 
   // Amostra de horário e linhas nos repositórios principais.
   const hours = Array(24).fill(0);
+  const hour = new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone });
   let linesAdded = 0;
   let linesRemoved = 0;
   const top = [...repoActivity].sort((a, b) => b.commits - a.commits).slice(0, HISTORY_REPOS);
@@ -111,11 +114,11 @@ export async function collectActivity({ token, login, year, timeZone }: CollectO
         const history = res.repository?.defaultBranchRef?.target.history;
         if (!history) return;
         for (const c of history.nodes) {
-          hours[hourIn(c.committedDate, timeZone)]++;
+          hours[Number(hour.format(new Date(c.committedDate))) % 24]++;
           // Commits gigantes (dependências, arquivos gerados) distorcem as linhas.
           if (c.additions + c.deletions <= 5000) { linesAdded += c.additions; linesRemoved += c.deletions; }
         }
-        if (!history.pageInfo.hasNextPage) return;
+        if (!history.pageInfo.hasNextPage || !history.pageInfo.endCursor) return;
         after = history.pageInfo.endCursor;
       }
     }),
@@ -132,7 +135,7 @@ export async function collectActivity({ token, login, year, timeZone }: CollectO
     hours,
     linesAdded,
     linesRemoved,
-    repos: repoActivity.map(({ name, commits, language }) => ({ name, commits, language })),
+    repos: repoActivity.map(({ name, commits, language, isPublic }) => ({ name, commits, language, isPublic })),
     prsMerged: first.prs.issueCount,
     reviews: collection.totalPullRequestReviewContributions,
     asOf: new Date().toISOString().slice(0, 10),

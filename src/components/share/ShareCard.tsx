@@ -122,10 +122,10 @@ function factsFor(stats: YearStats, max: number) {
   if (stats.linesAdded > 0)
     out.push({
       num: <>{`+${compact(stats.linesAdded)}`}{stats.linesRemoved > 0 ? <span style={{ color: colors.textMuted }}>{` −${compact(stats.linesRemoved)}`}</span> : null}</>,
-      label: "linhas de código",
+      label: "linhas na amostra",
     });
   if (stats.repos > 0) out.push({ num: String(stats.repos), label: stats.repos === 1 ? "repositório" : "repositórios" });
-  if (stats.peakHour !== null) out.push({ num: `${stats.peakHour}h`, label: <>horário de pico. {strong(capitalize(hourNickname(stats.peakHour)) + ".")}</> });
+  if (stats.peakHour !== null) out.push({ num: `${stats.peakHour}h`, label: <>pico na amostra. {strong(capitalize(hourNickname(stats.peakHour)) + ".")}</> });
   return out.slice(0, max);
 }
 

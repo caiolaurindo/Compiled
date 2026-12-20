@@ -108,3 +108,48 @@ describe("computeStats com os dados de demonstração", () => {
     expect(stats.contributions?.calendar).toHaveLength(365);
   });
 });
+
+describe("recortes de commits", () => {
+  it("conta madrugadas e sextas no recorte correto e escolhe apenas projetos públicos", () => {
+    const hours = Array(24).fill(0);
+    hours[0] = 2;
+    hours[5] = 3;
+    hours[6] = 7;
+    const stats = computeStats({
+      ...sampleActivity(2026),
+      asOf: "2026-01-05",
+      days: [
+        { date: "2026-01-02", count: 10 },
+        { date: "2026-01-05", count: 5 },
+        { date: "2026-01-09", count: 20 },
+      ],
+      hours,
+      repos: [
+        { name: "org/privado", commits: 30, language: null, isPublic: false },
+        { name: "org/visibilidade-incerta", commits: 25, language: null },
+        { name: "org/publico", commits: 8, language: null, isPublic: true },
+      ],
+    });
+    expect(stats.highlights).toEqual({
+      midnightCommits: 5, sampledCommits: 12, fridayCommits: 10, detailedCommits: 15,
+      favoriteProject: { name: "org/publico", commits: 8 },
+    });
+    expect(stats.perDay).toBe(3);
+    expect(stats.calendar.find(day => day.date === "2026-01-09")?.count).toBe(0);
+  });
+
+  it("não inventa recortes para um ano sem atividade", () => {
+    const stats = computeStats({
+      ...sampleActivity(2025),
+      days: [],
+      hours: Array(24).fill(0),
+      repos: [],
+      contributions: undefined,
+    });
+    expect(stats.commits).toBe(0);
+    expect(stats.peakHour).toBeNull();
+    expect(stats.highlights).toEqual({
+      midnightCommits: 0, sampledCommits: 0, fridayCommits: 0, detailedCommits: 0, favoriteProject: null,
+    });
+  });
+});

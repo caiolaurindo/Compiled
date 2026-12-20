@@ -1,4 +1,4 @@
-import type { CalendarDay, DayCount, LanguageShare, Level, RawActivity, Streak, YearStats } from "@/types/stats";
+import type { CalendarDay, CommitHighlights, DayCount, LanguageShare, Level, RawActivity, Streak, YearStats } from "@/types/stats";
 import { archetypeFor } from "./archetype";
 import { daysBetween, daysOfYear, parseDate, weekdayMon } from "./dates";
 
@@ -54,10 +54,24 @@ function calendarDays(year: number, activity: DayCount[]): DayCount[] {
   return daysOfYear(year).map(date => ({ date, count: byDate.get(date) ?? 0 }));
 }
 
+function commitHighlights(raw: RawActivity, days: DayCount[], hours: number[], fridayCommits: number): CommitHighlights {
+  const detailedCommits = days.reduce((sum, day) => sum + day.count, 0);
+
+  const favorite = raw.repos.filter(repo => repo.isPublic && repo.commits > 0)
+    .sort((a, b) => b.commits - a.commits || a.name.localeCompare(b.name))[0];
+  return {
+    midnightCommits: hours.slice(0, 6).reduce((sum, count) => sum + count, 0),
+    sampledCommits: hours.reduce((sum, count) => sum + count, 0),
+    fridayCommits,
+    detailedCommits,
+    favoriteProject: favorite ? { name: favorite.name, commits: favorite.commits } : null,
+  };
+}
+
 export function computeStats(raw: RawActivity): YearStats {
-  const days = calendarDays(raw.year, raw.days);
-  const commits = raw.totalCommits ?? days.reduce((a, d) => a + d.count, 0);
   const lastDay = raw.asOf && raw.asOf.startsWith(String(raw.year)) ? raw.asOf : `${raw.year}-12-31`;
+  const days = calendarDays(raw.year, raw.days.filter(day => day.date <= lastDay));
+  const commits = raw.totalCommits ?? days.reduce((a, d) => a + d.count, 0);
   const elapsed = daysBetween(`${raw.year}-01-01`, lastDay) + 1;
 
   const weekdays = Array(7).fill(0);
@@ -81,6 +95,7 @@ export function computeStats(raw: RawActivity): YearStats {
     avatarUrl: raw.avatarUrl,
     year: raw.year,
     commits,
+    highlights: commitHighlights(raw, days, hours, weekdays[4]),
     ...(raw.contributions && {
       contributions: {
         total: raw.contributions.total,

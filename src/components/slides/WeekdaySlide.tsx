@@ -26,7 +26,7 @@ export function WeekdaySlide({ stats }: SlideProps) {
         </div>
       </div>
       <p className={s.lead} style={{ marginTop: "7cqw" }}>
-        <b>{share}%</b> dos seus commits caíram numa {name}.
+        <b>{share}%</b> dos commits com dia registrado caíram numa {name}.
       </p>
     </SlideFrame>
   );

@@ -11,6 +11,15 @@ export interface RepoActivity {
   name: string;
   commits: number;
   language: string | null;
+  isPublic?: boolean;
+}
+
+export interface CommitHighlights {
+  midnightCommits: number;
+  sampledCommits: number;
+  fridayCommits: number;
+  detailedCommits: number;
+  favoriteProject: { name: string; commits: number } | null;
 }
 
 export interface ContributionSummary {
@@ -70,6 +79,7 @@ export interface YearStats {
   year: number;
 
   commits: number;
+  highlights: CommitHighlights;
   contributions?: { total: number; restricted: number; calendar: CalendarDay[] };
   perDay: number;
   /** Todos os dias do ano, em ordem. */

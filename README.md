@@ -46,6 +46,7 @@ As rotas de estatísticas e de imagem têm limites por instância. Na Vercel tam
 - **Contribuições** mostra o total e o calendário do GitHub para o ano selecionado, incluindo PRs, issues, revisões e atividades privadas que o GitHub disponibiliza de forma anônima. Quem entra com o GitHub continua tendo acesso ao calendário público caso a sessão retorne um total menor.
 - **Sequência, dia favorito, mês top, pico**: a partir dos commits por dia.
 - **Horário de pico e linhas**: amostra do histórico dos 8 repositórios com mais commits (até 500 commits cada), no fuso de quem vê. Commits com mais de 5.000 linhas são ignorados nas linhas.
+- **Madrugadas** conta commits entre 0h e 5h59 na mesma amostra. **Sextas** usa os commits com dia registrado. **Projeto favorito** considera apenas repositórios marcados como públicos na coleta.
 - **Linguagens**: linguagem principal de cada repositório, pesada pelos commits; as 4 maiores somam 100%.
 - **Arquétipo**: regras em `src/lib/stats/archetype.ts`.
 - Só números positivos aparecem: uma tela sem dado não entra na sequência.

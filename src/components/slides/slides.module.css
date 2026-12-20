@@ -108,6 +108,25 @@
   gap: 5cqw;
 }
 
+.highlightStory {
+  justify-content: center;
+  gap: 5cqw;
+}
+
+.highlightNumber {
+  font-family: var(--font-mono);
+  font-size: 20cqw;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.055em;
+  line-height: 1;
+  color: var(--slide-highlight);
+}
+
+.projectName {
+  overflow-wrap: anywhere;
+}
+
 .yearWrap {
   position: relative;
   flex: 1;
