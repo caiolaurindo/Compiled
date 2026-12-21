@@ -1,3 +1,4 @@
+import { defaultPalette, type PaletteId } from "@/lib/brand";
 import { isValidLogin } from "@/lib/github/login";
 import type { YearStats } from "@/types/stats";
 
@@ -7,9 +8,10 @@ export function versusLogin(value: string | string[] | undefined): string | null
   return isValidLogin(login) ? login.toLowerCase() : null;
 }
 
-export function versusPath(a: string, b: string, year: number, timeZone?: string): string {
+export function versusPath(a: string, b: string, year: number, timeZone?: string, palette?: PaletteId): string {
   const query = new URLSearchParams({ year: String(year) });
   if (timeZone) query.set("tz", timeZone);
+  if (palette && palette !== defaultPalette) query.set("theme", palette);
   return `/versus/${encodeURIComponent(a)}/${encodeURIComponent(b)}?${query}`;
 }
 

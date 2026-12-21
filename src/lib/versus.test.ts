@@ -12,6 +12,11 @@ describe("comparação de perfis", () => {
     expect(versusPath("a", "b", 2025, "Asia/Tokyo")).toBe("/versus/a/b?year=2025&tz=Asia%2FTokyo");
   });
 
+  it("leva o tema escolhido e omite o tema padrão", () => {
+    expect(versusPath("a", "b", 2025, undefined, "pink")).toBe("/versus/a/b?year=2025&theme=pink");
+    expect(versusPath("a", "b", 2025, undefined, "green")).toBe("/versus/a/b?year=2025");
+  });
+
   it("omite as métricas que só um perfil tem e conserva o total zero", () => {
     const inactive = { ...sample, commits: 0, longestStreak: null, languages: [], peakHour: null };
     expect(comparableMetrics(sample, inactive)).toEqual({ commits: [594, 0], streaks: null, languages: null, hours: null });

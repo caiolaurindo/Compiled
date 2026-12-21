@@ -1,7 +1,14 @@
+import { defaultPalette, type PaletteId } from "@/lib/brand";
 import { currentYear, FIRST_YEAR } from "@/lib/retrospective";
 import s from "./versus.module.css";
 
-export function VersusForm({ a = "", b = "", year, timeZone }: { a?: string; b?: string; year: number; timeZone?: string }) {
+export function VersusForm({ a = "", b = "", year, timeZone, palette = defaultPalette }: {
+  a?: string;
+  b?: string;
+  year: number;
+  timeZone?: string;
+  palette?: PaletteId;
+}) {
   const latest = currentYear();
   return (
     <form className={s.form} action="/versus" method="get">
@@ -22,6 +29,7 @@ export function VersusForm({ a = "", b = "", year, timeZone }: { a?: string; b?:
         </select>
       </label>
       {timeZone && <input type="hidden" name="tz" value={timeZone} />}
+      {palette !== defaultPalette && <input type="hidden" name="theme" value={palette} />}
       <button type="submit">Comparar</button>
     </form>
   );

@@ -1,9 +1,10 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { getStats, NoTokenError, parseTimeZone } from "@/lib/data";
 import { GitHubError } from "@/lib/github";
 import { RateLimitError } from "@/lib/rate-limit";
-import { defaultPalette } from "@/lib/brand";
+import { paletteStyle, parsePalette, type PaletteId } from "@/lib/brand";
 import { DEMO_LOGIN, parseYear, retrospectivePath } from "@/lib/retrospective";
 import { integer } from "@/lib/stats/labels";
 import { comparableMetrics, versusLogin, versusPath } from "@/lib/versus";
@@ -11,10 +12,11 @@ import { VersusForm } from "../../VersusForm";
 import s from "../../versus.module.css";
 
 export default async function VersusResult(props: PageProps<"/versus/[a]/[b]">) {
-  const [params, { year: yearParam, tz }] = await Promise.all([props.params, props.searchParams]);
+  const [params, { year: yearParam, tz, theme }] = await Promise.all([props.params, props.searchParams]);
   const a = versusLogin(params.a);
   const b = versusLogin(params.b);
   const year = parseYear(typeof yearParam === "string" ? yearParam : undefined);
+  const palette = parsePalette(typeof theme === "string" ? theme : undefined);
   const timeZone = parseTimeZone(typeof tz === "string" ? tz : (await cookies()).get("tz")?.value);
   let error = "Confira os dois nomes de usuário do GitHub e tente novamente.";
   let profiles;
@@ -42,27 +44,28 @@ export default async function VersusResult(props: PageProps<"/versus/[a]/[b]">) 
   }
 
   return (
-    <>
+    <div className={s.themed} style={paletteStyle(palette) as CSSProperties}>
       <h1 className={s.title}>Versus <span>{year}</span></h1>
       <p className={s.lead}>Dois perfis públicos do GitHub no mesmo ano.</p>
-      <VersusForm a={a ?? ""} b={b ?? ""} year={year} timeZone={timeZone} />
+      <VersusForm a={a ?? ""} b={b ?? ""} year={year} timeZone={timeZone} palette={palette} />
 
       {profiles && a && b
-        ? <Results profiles={profiles} logins={[a, b]} timeZone={timeZone} />
+        ? <Results profiles={profiles} logins={[a, b]} timeZone={timeZone} palette={palette} />
         : (
           <div className={s.problem} role="alert">
             <p>{error}</p>
-            <Link href={versusPath(DEMO_LOGIN, DEMO_LOGIN, year, timeZone)}>Ver os dados de exemplo</Link>
+            <Link href={versusPath(DEMO_LOGIN, DEMO_LOGIN, year, timeZone, palette)}>Ver os dados de exemplo</Link>
           </div>
         )}
-    </>
+    </div>
   );
 }
 
-function Results({ profiles, logins, timeZone }: {
+function Results({ profiles, logins, timeZone, palette }: {
   profiles: Readonly<Parameters<typeof comparableMetrics>>;
   logins: [string, string];
   timeZone: string;
+  palette: PaletteId;
 }) {
   const { commits, streaks, languages, hours } = comparableMetrics(...profiles);
 
@@ -75,7 +78,7 @@ function Results({ profiles, logins, timeZone }: {
             <th scope="col">Atividade</th>
             {profiles.map((profile, index) => (
               <th key={index} scope="col">
-                <Link href={retrospectivePath(logins[index], { year: profile.year, palette: defaultPalette, timeZone })} prefetch={false}>
+                <Link href={retrospectivePath(logins[index], { year: profile.year, palette, timeZone })} prefetch={false}>
                   @{logins[index] === DEMO_LOGIN ? DEMO_LOGIN : profile.login}
                 </Link>
               </th>
