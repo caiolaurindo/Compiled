@@ -11,6 +11,12 @@ export interface ArchetypeInput {
   prsMerged: number;
   reviews: number;
   commits: number;
+  /** Commits no dia mais ativo do ano. */
+  peakDayCommits: number;
+  /** Quantas linguagens aparecem nos repositórios com commits. */
+  languageCount: number;
+  /** Linguagem com mais commits e a fração deles (0 a 1). */
+  topLanguage: { name: string; share: number } | null;
 }
 
 interface Personality {
@@ -44,11 +50,25 @@ const PERSONALITIES: (Personality & { test: (s: ArchetypeInput) => boolean })[] 
     reason: s => `${integer(s.longestStreak)} dias seguidos com commits`,
   },
   {
+    id: "sprinter",
+    name: "O velocista",
+    tagline: "Quando engata, ninguém segura.",
+    test: s => s.peakDayCommits >= 40,
+    reason: s => `${integer(s.peakDayCommits)} commits em um único dia`,
+  },
+  {
     id: "explorer",
     name: "O explorador",
     tagline: "Sempre tem outro repo no mapa.",
     test: s => s.repos >= 15,
     reason: s => `Commits em ${integer(s.repos)} repositórios`,
+  },
+  {
+    id: "polyglot",
+    name: "O poliglota",
+    tagline: "Fala a língua de qualquer repo.",
+    test: s => s.languageCount >= 6,
+    reason: s => `Commits em ${integer(s.languageCount)} linguagens`,
   },
   {
     id: "architect",
@@ -63,6 +83,20 @@ const PERSONALITIES: (Personality & { test: (s: ArchetypeInput) => boolean })[] 
     tagline: "Seu turno começa ao anoitecer.",
     test: s => s.peakHour !== null && (s.peakHour >= 22 || s.peakHour < 5),
     reason: s => `Pico de commits na amostra: ${s.peakHour}h`,
+  },
+  {
+    id: "early-bird",
+    name: "O madrugador",
+    tagline: "O código acorda junto com o sol.",
+    test: s => s.peakHour !== null && s.peakHour >= 5 && s.peakHour < 9,
+    reason: s => `Pico de commits na amostra: ${s.peakHour}h`,
+  },
+  {
+    id: "specialist",
+    name: "O especialista",
+    tagline: "Uma linguagem, domínio total.",
+    test: s => s.topLanguage !== null && s.topLanguage.share >= 0.9 && s.commits >= 200,
+    reason: s => `${Math.round((s.topLanguage?.share ?? 0) * 100)}% dos commits em ${s.topLanguage?.name}`,
   },
 ];
 

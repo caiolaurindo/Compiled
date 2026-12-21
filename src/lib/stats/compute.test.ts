@@ -35,7 +35,7 @@ describe("languageShares", () => {
 });
 
 describe("archetypeFor", () => {
-  const base: ArchetypeInput = { favoriteWeekday: 0, peakHour: 22, longestStreak: 13, linesAdded: 48_000, linesRemoved: 19_000, repos: 9, prsMerged: 14, reviews: 6, commits: 594 };
+  const base: ArchetypeInput = { favoriteWeekday: 0, peakHour: 22, longestStreak: 13, linesAdded: 48_000, linesRemoved: 19_000, repos: 9, prsMerged: 14, reviews: 6, commits: 594, peakDayCommits: 23, languageCount: 4, topLanguage: { name: "TypeScript", share: 0.62 } };
   it("arquiteto de segunda-feira", () => {
     expect(archetypeFor(base).title).toBe("O arquiteto de segunda-feira");
   });
@@ -43,30 +43,43 @@ describe("archetypeFor", () => {
     expect(archetypeFor({ ...base, favoriteWeekday: 6 }).title).toBe("O arquiteto de fim de semana");
   });
   it("aplica a prioridade definida quando mais de uma regra é atendida", () => {
-    const all = { ...base, reviews: 12, prsMerged: 8, longestStreak: 30, repos: 15, linesAdded: 20_000, linesRemoved: 20_001 };
+    const all: ArchetypeInput = {
+      ...base, reviews: 12, prsMerged: 8, longestStreak: 30, peakDayCommits: 40, repos: 15, languageCount: 6,
+      linesAdded: 20_000, linesRemoved: 20_001, topLanguage: { name: "Go", share: 0.9 },
+    };
     const noReviewer = { ...all, reviews: 11 };
     const noCleaner = { ...noReviewer, linesRemoved: 20_000 };
     const noMarathoner = { ...noCleaner, longestStreak: 29 };
-    const noExplorer = { ...noMarathoner, repos: 14 };
-    const noArchitect = { ...noExplorer, linesAdded: 19_999, linesRemoved: 0 };
-    const noNightOwl = { ...noArchitect, peakHour: 21 };
+    const noSprinter = { ...noMarathoner, peakDayCommits: 39 };
+    const noExplorer = { ...noSprinter, repos: 14 };
+    const noPolyglot = { ...noExplorer, languageCount: 5 };
+    const noArchitect = { ...noPolyglot, linesAdded: 19_999, linesRemoved: 0 };
+    const noNightOwl = { ...noArchitect, peakHour: 8 };
+    const noEarlyBird = { ...noNightOwl, peakHour: 9 };
+    const noSpecialist = { ...noEarlyBird, topLanguage: { name: "Go", share: 0.89 } };
 
-    const results = [all, noReviewer, noCleaner, noMarathoner, noExplorer, noArchitect, noNightOwl].map(archetypeFor);
+    const results = [
+      all, noReviewer, noCleaner, noMarathoner, noSprinter, noExplorer, noPolyglot, noArchitect, noNightOwl, noEarlyBird, noSpecialist,
+    ].map(archetypeFor);
     expect(results.map(role => role.id)).toEqual([
-      "reviewer", "cleaner", "marathoner", "explorer", "architect", "night-owl", "builder",
+      "reviewer", "cleaner", "marathoner", "sprinter", "explorer", "polyglot", "architect", "night-owl", "early-bird", "specialist", "builder",
     ]);
     expect(results.map(role => role.reason)).toEqual([
       "12 revisões de PR · 8 PRs mesclados",
       "20.001 linhas removidas na amostra, mais que adicionadas",
       "30 dias seguidos com commits",
+      "40 commits em um único dia",
       "Commits em 15 repositórios",
+      "Commits em 6 linguagens",
       "20.000 linhas adicionadas na amostra",
       "Pico de commits na amostra: 22h",
+      "Pico de commits na amostra: 8h",
+      "90% dos commits em Go",
       "594 commits no ano",
     ]);
 
     const illustrations = results.map(role => personalityMatrix(role.id));
-    expect(new Set(illustrations.map(matrix => JSON.stringify(matrix))).size).toBe(7);
+    expect(new Set(illustrations.map(matrix => JSON.stringify(matrix))).size).toBe(11);
     for (const matrix of illustrations) {
       expect(matrix).toHaveLength(15);
       for (const row of matrix) {
@@ -80,6 +93,16 @@ describe("archetypeFor", () => {
     expect(archetypeFor({ ...base, linesAdded: 0, linesRemoved: 0, peakHour }).id).toBe("night-owl");
   });
 
+  it.each([5, 6, 8])("reconhece %sh como madrugada produtiva", peakHour => {
+    expect(archetypeFor({ ...base, linesAdded: 0, linesRemoved: 0, peakHour }).id).toBe("early-bird");
+  });
+
+  it("só chama de especialista quem tem volume de commits", () => {
+    const focused = { ...base, linesAdded: 0, linesRemoved: 0, peakHour: 14, topLanguage: { name: "Rust", share: 1 } };
+    expect(archetypeFor(focused).id).toBe("specialist");
+    expect(archetypeFor({ ...focused, commits: 199 }).id).toBe("builder");
+  });
+
   it("usa o primeiro dia e horário na ordem cronológica quando há empate", () => {
     const hours = Array(24).fill(0);
     hours[5] = hours[22] = 3;
@@ -91,7 +114,7 @@ describe("archetypeFor", () => {
       linesRemoved: 0,
     });
     expect(stats.peakHour).toBe(5);
-    expect(stats.archetype.title).toBe("O construtor de segunda-feira");
+    expect(stats.archetype.title).toBe("O madrugador de segunda-feira");
   });
 });
 

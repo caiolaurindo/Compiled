@@ -65,7 +65,18 @@ export interface LanguageShare {
   percent: number;
 }
 
-export type ArchetypeId = "reviewer" | "cleaner" | "marathoner" | "explorer" | "architect" | "night-owl" | "builder";
+export type ArchetypeId =
+  | "reviewer"
+  | "cleaner"
+  | "marathoner"
+  | "sprinter"
+  | "explorer"
+  | "polyglot"
+  | "architect"
+  | "night-owl"
+  | "early-bird"
+  | "specialist"
+  | "builder";
 
 export interface Archetype {
   id: ArchetypeId;

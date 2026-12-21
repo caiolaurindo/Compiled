@@ -46,6 +46,15 @@ export function languageShares(repos: RawActivity["repos"], max = 4): LanguageSh
   return top.map(([name], i) => ({ name, percent: pct[i] })).filter(l => l.percent > 0);
 }
 
+/** Quantas linguagens têm commits e qual delas concentra mais, para os arquétipos. */
+function languageMix(repos: RawActivity["repos"]): { languageCount: number; topLanguage: { name: string; share: number } | null } {
+  const byLang = new Map<string, number>();
+  for (const r of repos) if (r.language && r.commits > 0) byLang.set(r.language, (byLang.get(r.language) ?? 0) + r.commits);
+  const total = [...byLang.values()].reduce((a, b) => a + b, 0);
+  const [top] = [...byLang].sort((a, b) => b[1] - a[1]);
+  return { languageCount: byLang.size, topLanguage: top && total ? { name: top[0], share: top[1] / total } : null };
+}
+
 const argmax = (xs: number[]) => (xs.some(x => x > 0) ? xs.indexOf(Math.max(...xs)) : null);
 
 function calendarDays(year: number, activity: DayCount[]): DayCount[] {
@@ -128,6 +137,8 @@ export function computeStats(raw: RawActivity): YearStats {
       prsMerged: raw.prsMerged,
       reviews: raw.reviews,
       commits,
+      peakDayCommits: peakDay?.count ?? 0,
+      ...languageMix(raw.repos),
     }),
   };
 }
