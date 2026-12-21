@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barRects, loopWithFade, planSeconds, VIDEO_STILL_DURATION, videoFilename, videoPlan } from "./video";
+import { barRects, loopWithFade, planSeconds, soundtrackFor, SOUNDTRACKS, VIDEO_STILL_DURATION, videoFilename, videoPlan } from "./video";
 
 describe("videoPlan", () => {
   const slides = [
@@ -36,6 +36,11 @@ describe("loopWithFade", () => {
     expect(Array.from(out.slice(6))).toEqual([1, 0.75, 0.5, 0.25]);
   });
 
+  it("pode começar no meio da trilha e dar a volta", () => {
+    const out = loopWithFade(new Float32Array([0, 0.1, 0.2, 0.3]), 4, 2, 0, 1);
+    expect(Array.from(out)).toEqual([0.2, 0.3, 0, 0.1].map(Math.fround));
+  });
+
   it("lida com trilha vazia", () => {
     expect(Array.from(loopWithFade(new Float32Array(), 3, 44100))).toEqual([0, 0, 0]);
   });
@@ -53,6 +58,15 @@ describe("barRects", () => {
 
   it("retorna vazio sem telas", () => {
     expect(barRects(0)).toEqual([]);
+  });
+});
+
+describe("soundtrackFor", () => {
+  it("toca a trilha de Natal só em dezembro", () => {
+    expect(soundtrackFor(new Date(2026, 11, 1))).toBe(SOUNDTRACKS.christmas);
+    expect(soundtrackFor(new Date(2026, 11, 31, 23, 59))).toBe(SOUNDTRACKS.christmas);
+    expect(soundtrackFor(new Date(2026, 10, 30, 23, 59))).toBe(SOUNDTRACKS.lofi);
+    expect(soundtrackFor(new Date(2027, 0, 1))).toBe(SOUNDTRACKS.lofi);
   });
 });
 

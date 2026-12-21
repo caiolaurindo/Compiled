@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import Link from "next/link";
 import { paletteStyle, type PaletteId } from "@/lib/brand";
 import type { CardVariant } from "@/lib/card";
-import { SOUNDTRACK } from "@/lib/video";
+import { soundtrackFor } from "@/lib/video";
 import type { YearStats } from "@/types/stats";
 import { buildSlides, ShareSlide, type SlideContext, type SlideDef } from "@/components/slides";
 import { canRenderVideo, SlideVideo } from "@/components/video/SlideVideo";
@@ -103,7 +103,7 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCar
   const playAudio = useCallback(() => {
     const audio = audioRef.current;
     if (!audio || !audio.paused) return;
-    if (!audio.getAttribute("src")) audio.src = SOUNDTRACK;
+    if (!audio.getAttribute("src")) audio.src = soundtrackFor().src;
     void audio.play().catch((error: unknown) => {
       if ((error instanceof DOMException && error.name === "AbortError") || audioRef.current !== audio) return;
       if (error instanceof DOMException && error.name === "NotAllowedError") {

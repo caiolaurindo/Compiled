@@ -6,7 +6,7 @@ import type { Context as CaptureContext } from "modern-screenshot";
 import type { Output } from "mediabunny";
 import { paletteStyle, type PaletteId } from "@/lib/brand";
 import {
-  barRects, loopWithFade, planSeconds, SOUNDTRACK, VIDEO_FPS, VIDEO_SCALE, VIDEO_SIZE, VIDEO_STAGE,
+  barRects, loopWithFade, planSeconds, soundtrackFor, VIDEO_FPS, VIDEO_SCALE, VIDEO_SIZE, VIDEO_STAGE,
   videoFilename, videoPlan, type BarRect,
 } from "@/lib/video";
 import type { YearStats } from "@/types/stats";
@@ -73,13 +73,14 @@ function drawBars(draw: CanvasRenderingContext2D, bars: BarRect[], current: numb
 
 /** A trilha do player, em loop até a duração do vídeo e com fade no fim. */
 async function loadSoundtrack(seconds: number): Promise<AudioBuffer> {
-  const response = await fetch(SOUNDTRACK);
+  const track = soundtrackFor();
+  const response = await fetch(track.src);
   if (!response.ok) throw new Error(`trilha: ${response.status}`);
   const decoded = await new OfflineAudioContext(2, 1, 48000).decodeAudioData(await response.arrayBuffer());
   const length = Math.max(1, Math.round(seconds * decoded.sampleRate));
   const out = new AudioBuffer({ length, numberOfChannels: decoded.numberOfChannels, sampleRate: decoded.sampleRate });
   for (let channel = 0; channel < decoded.numberOfChannels; channel++) {
-    out.copyToChannel(loopWithFade(decoded.getChannelData(channel), length, decoded.sampleRate), channel);
+    out.copyToChannel(loopWithFade(decoded.getChannelData(channel), length, decoded.sampleRate, undefined, track.videoStart), channel);
   }
   return out;
 }

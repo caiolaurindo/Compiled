@@ -65,5 +65,8 @@ Cada story tem um botão de compartilhar ao lado do som e da pausa. Ao tocar nel
 - `npm test` roda os testes de estatísticas, autenticação, cards e limites de requisição.
 - `npm run lint`: checagem de tipos
 - `npm run brand`: regera os logos em `public/brand`
+- `npm run soundtrack:christmas`: regera a trilha de Natal em `public/audio/retrospectiva-natal.m4a`, um arranjo lofi de Jingle Bells (domínio público) sintetizado pelo script. Precisa do `ffmpeg` no PATH.
+
+Em dezembro, pelo relógio de quem assiste, o player e os vídeos usam a trilha de Natal. No resto do ano, usam a trilha lofi.
 
 Identidade visual em [`docs/brand.md`](docs/brand.md). Protótipo do card em [`docs/share-card/index.html`](docs/share-card/index.html).

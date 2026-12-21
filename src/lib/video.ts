@@ -1,6 +1,21 @@
 /** Exportação dos stories em vídeo: cálculos sem dependência do navegador. */
 
-export const SOUNDTRACK = "/audio/retrospectiva.m4a";
+export interface Soundtrack {
+  src: string;
+  /** Onde o áudio dos vídeos começa, em segundos: um story curto deve pegar a parte reconhecível. */
+  videoStart: number;
+}
+
+export const SOUNDTRACKS = {
+  lofi: { src: "/audio/retrospectiva.m4a", videoStart: 0 },
+  /** Jingle Bells em lofi, gerada por scripts/generate-christmas-track.mjs. A melodia entra após 4 compassos (11,25 s). */
+  christmas: { src: "/audio/retrospectiva-natal.m4a", videoStart: 11.25 },
+} as const satisfies Record<string, Soundtrack>;
+
+/** Trilha do player e dos vídeos: a de Natal em dezembro (no fuso de quem vê), a lofi no resto do ano. */
+export function soundtrackFor(date: Date = new Date()): Soundtrack {
+  return date.getMonth() === 11 ? SOUNDTRACKS.christmas : SOUNDTRACKS.lofi;
+}
 export const VIDEO_FPS = 30;
 /** Tamanho do palco em CSS px; o vídeo sai em 3× (1080×1920). */
 export const VIDEO_STAGE = { width: 360, height: 640 } as const;
@@ -40,14 +55,21 @@ export function planSeconds(plan: VideoSegment[], fps = VIDEO_FPS): number {
  * Repete a trilha até `length` amostras, como o player faz em loop,
  * e baixa o volume no fim para o vídeo não terminar num corte seco.
  */
-export function loopWithFade(source: Float32Array, length: number, sampleRate: number, fadeSeconds = AUDIO_FADE_SECONDS): Float32Array<ArrayBuffer> {
+export function loopWithFade(
+  source: Float32Array,
+  length: number,
+  sampleRate: number,
+  fadeSeconds = AUDIO_FADE_SECONDS,
+  startSeconds = 0,
+): Float32Array<ArrayBuffer> {
   const out = new Float32Array(length);
   if (source.length === 0) return out;
   const fade = Math.min(length, Math.round(fadeSeconds * sampleRate));
   const fadeStart = length - fade;
+  const offset = Math.round(startSeconds * sampleRate) % source.length;
   for (let i = 0; i < length; i++) {
     const gain = i < fadeStart ? 1 : (length - i) / fade;
-    out[i] = source[i % source.length] * gain;
+    out[i] = source[(i + offset) % source.length] * gain;
   }
   return out;
 }
