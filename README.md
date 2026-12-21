@@ -42,6 +42,10 @@ As imagens de prévia das redes sociais usam `scope=public` e são geradas sem u
 
 As rotas de estatísticas e de imagem têm limites por instância. Na Vercel também há limite por cliente com base no cabeçalho de IP da plataforma. Consultas novas ao GitHub têm um limite separado. Respostas `429` incluem `Retry-After`. Em uma implantação com várias instâncias, esses limites se aplicam individualmente a cada uma.
 
+### Vídeo dos stories
+
+Cada story tem um botão de compartilhar ao lado do som e da pausa. Ao tocar nele, o story pausa e o navegador gera o vídeo daquela tela, com as animações e a trilha sonora: um MP4 de 1080×1920 a 30 fps, com a duração da tela. O processamento usa WebCodecs, por meio de `modern-screenshot` e `mediabunny`, e não passa pelo servidor. Quando o vídeo fica pronto, a pessoa pode compartilhá-lo pelo menu nativo ou baixá-lo. O botão não aparece em navegadores sem WebCodecs. Quando o navegador não consegue gerar o áudio, o vídeo sai sem trilha. O código fica em `src/components/video/` e os cálculos ficam em `src/lib/video.ts`.
+
 ## Como os números são calculados
 
 - **Commits** usa o total anual de commits informado pelo GitHub (`totalCommitContributions`). O calendário e as métricas por dia usam os commits detalhados por repositório (`commitContributionsByRepository`).

@@ -4,13 +4,14 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import Link from "next/link";
 import { paletteStyle, type PaletteId } from "@/lib/brand";
 import type { CardVariant } from "@/lib/card";
+import { SOUNDTRACK } from "@/lib/video";
 import type { YearStats } from "@/types/stats";
 import { buildSlides, ShareSlide, type SlideContext, type SlideDef } from "@/components/slides";
+import { canRenderVideo, SlideVideo } from "@/components/video/SlideVideo";
 import s from "./player.module.css";
 
 const DEFAULT_DURATION = 6500;
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
-const SOUNDTRACK = "/audio/retrospectiva.m4a";
 
 function subscribeToMotion(onChange: () => void) {
   const query = window.matchMedia(REDUCED_MOTION);
@@ -20,6 +21,8 @@ function subscribeToMotion(onChange: () => void) {
 
 const prefersReducedMotion = () => window.matchMedia(REDUCED_MOTION).matches;
 const initialMotionPreference = () => false;
+const subscribeToNothing = () => () => {};
+const notOnServer = () => false;
 
 interface Props {
   stats: YearStats;
@@ -48,8 +51,11 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCar
   const [audioFailed, setAudioFailed] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const reducedMotion = useSyncExternalStore(subscribeToMotion, prefersReducedMotion, initialMotionPreference);
+  const videoSupported = useSyncExternalStore(subscribeToNothing, canRenderVideo, notOnServer);
+  const [videoSlide, setVideoSlide] = useState<SlideDef | null>(null);
+  const videoButton = useRef<HTMLButtonElement>(null);
   const userPaused = manualPause ?? reducedMotion;
-  const paused = userPaused || hidden || holding;
+  const paused = userPaused || hidden || holding || !!videoSlide;
   const [progress, setProgress] = useState(0);
   const holdTimer = useRef<number | null>(null);
   const held = useRef(false);
@@ -75,7 +81,7 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCar
     () => [
       ...storySlides,
       {
-        id: "share", theme: "dark", duration: null,
+        id: "share", label: "Compartilhar", theme: "dark", duration: null,
         render: st => (
           <ShareSlide
             stats={st} ctx={ctx} url={displayUrl} shareUrl={shareUrl}
@@ -164,6 +170,7 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCar
   // Teclado e aba escondida.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (videoSlide) return;
       if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && audioEnabled && audioBlocked && !paused && !sharing) playAudio();
       if (e.key === "ArrowRight") go(1);
       else if (e.key === "ArrowLeft") go(-1);
@@ -179,7 +186,7 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCar
     window.addEventListener("keydown", onKey);
     document.addEventListener("visibilitychange", onVis);
     return () => { window.removeEventListener("keydown", onKey); document.removeEventListener("visibilitychange", onVis); };
-  }, [go, duration, togglePause, audioEnabled, audioBlocked, paused, sharing, playAudio]);
+  }, [go, duration, togglePause, audioEnabled, audioBlocked, paused, sharing, playAudio, videoSlide]);
 
   // Segurar pausa; soltar retoma. Um toque rápido navega.
   useEffect(() => () => { if (holdTimer.current !== null) clearTimeout(holdTimer.current); }, []);
@@ -265,6 +272,21 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCar
                   </svg>
                 </button>
               )}
+              {!sharing && videoSupported && (
+                <button
+                  ref={videoButton}
+                  type="button"
+                  className={s.control}
+                  onClick={() => setVideoSlide(slide)}
+                  aria-label="Compartilhar esta tela em vídeo"
+                  title="Compartilhar esta tela em vídeo"
+                >
+                  <svg className={s.controlIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5" />
+                    <path d="M8 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-2" />
+                  </svg>
+                </button>
+              )}
               <span className="visually-hidden" role="status">
                 {audioFailed ? "Não deu para tocar a trilha sonora. Tente ligar o som novamente." : ""}
               </span>
@@ -288,6 +310,19 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCar
             </div>
           </div>
         </div>
+
+        {videoSlide && (
+          <SlideVideo
+            stats={stats}
+            slide={videoSlide}
+            palette={palette}
+            routeLogin={routeLogin}
+            onClose={() => {
+              setVideoSlide(null);
+              videoButton.current?.focus();
+            }}
+          />
+        )}
       </div>
     </main>
   );

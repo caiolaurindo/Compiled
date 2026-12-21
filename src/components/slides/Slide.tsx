@@ -10,6 +10,8 @@ export interface SlideProps {
 export interface SlideDef {
   id: string;
   theme: SlideTheme;
+  /** Nome curto da tela, usado na escolha das telas do vídeo. */
+  label: string;
   /** Some da sequência se não houver dado positivo para mostrar. */
   render: (stats: YearStats, ctx: SlideContext) => ReactNode;
   /** Duração em ms antes de avançar sozinho; null = não avança. */

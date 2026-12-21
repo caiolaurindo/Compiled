@@ -1,0 +1,113 @@
+/* Vídeo de uma tela: cobre o story enquanto gera e quando fica pronto. */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3.5cqw;
+  padding: 9cqw 7.5cqw;
+  background: var(--color-bg);
+  color: var(--color-text);
+  overflow-y: auto;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.title {
+  font-size: 7cqw;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  text-align: center;
+}
+
+.hint,
+.percent,
+.error {
+  font-family: var(--font-mono);
+  font-size: 3.2cqw;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.error {
+  color: var(--color-text);
+}
+
+.percent {
+  color: var(--level-4);
+  font-size: 6cqw;
+  font-weight: 700;
+}
+
+.progress {
+  width: 100%;
+  height: 2cqw;
+  border-radius: 999px;
+  background: var(--level-0);
+  overflow: hidden;
+}
+
+.progress > div {
+  height: 100%;
+  background: var(--level-4);
+  transform-origin: 0 50%;
+}
+
+.preview {
+  width: 58cqw;
+  aspect-ratio: 9 / 16;
+  min-height: 0;
+  flex: 0 1 auto;
+  border-radius: 2cqw;
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2.4cqw;
+  width: 100%;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 11cqw;
+  padding: 0 5cqw;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font-size: 4cqw;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  border-color: var(--level-3);
+}
+
+.primary {
+  background: var(--level-4);
+  border-color: var(--level-4);
+  color: var(--color-on-accent);
+  font-weight: 700;
+}
+
+.primary:hover {
+  background: var(--level-3);
+}
+
+/* Palco usado para desenhar os quadros: renderizado, mas fora da tela. */
+.offscreen {
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  pointer-events: none;
+}
