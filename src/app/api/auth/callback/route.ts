@@ -6,9 +6,7 @@ import { parseYear, retrospectivePath } from "@/lib/retrospective";
 import { siteUrl } from "@/lib/site";
 
 function fail(reason: string) {
-  const res = NextResponse.redirect(`${siteUrl()}/?erro=${encodeURIComponent(reason)}`);
-  res.cookies.delete(STATE_COOKIE);
-  return res;
+  return NextResponse.redirect(`${siteUrl()}/?erro=${encodeURIComponent(reason)}`);
 }
 
 export async function GET(request: NextRequest) {
@@ -17,31 +15,24 @@ export async function GET(request: NextRequest) {
   const [expected, year, palette] = request.cookies.get(STATE_COOKIE)?.value.split(":") ?? [];
   if (!code || !state || state !== expected) return fail("login");
 
-  try {
-    const tokenRes = await fetch("https://github.com/login/oauth/access_token", {
-      method: "POST",
-      headers: { Accept: "application/json", "Content-Type": "application/json" },
-      body: JSON.stringify({
-        client_id: process.env.GITHUB_CLIENT_ID,
-        client_secret: process.env.GITHUB_CLIENT_SECRET,
-        code,
-        redirect_uri: `${siteUrl()}/api/auth/callback`,
-      }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(10_000),
-    });
-    const body = (await tokenRes.json().catch(() => ({}))) as { access_token?: string };
-    if (!body.access_token) return fail("login");
+  const tokenRes = await fetch("https://github.com/login/oauth/access_token", {
+    method: "POST",
+    headers: { Accept: "application/json", "Content-Type": "application/json" },
+    body: JSON.stringify({
+      client_id: process.env.GITHUB_CLIENT_ID,
+      client_secret: process.env.GITHUB_CLIENT_SECRET,
+      code,
+      redirect_uri: `${siteUrl()}/api/auth/callback`,
+    }),
+    cache: "no-store",
+  });
+  const body = (await tokenRes.json().catch(() => ({}))) as { access_token?: string };
+  if (!body.access_token) return fail("login");
 
-    const { viewer } = await graphql<{ viewer: { login: string } }>(body.access_token, VIEWER_QUERY, {});
-    const path = retrospectivePath(viewer.login, { year: parseYear(year), palette: parsePalette(palette) });
-    const res = NextResponse.redirect(siteUrl() + path);
-    res.cookies.set(SESSION_COOKIE, await sealSession({ token: body.access_token, login: viewer.login }), sessionCookieOptions);
-    res.cookies.delete(STATE_COOKIE);
-    return res;
-  } catch (error) {
-    // GitHub fora do ar, tempo esgotado ou sessão mal configurada: volta para o início com aviso.
-    console.error("Falha no retorno do login:", error);
-    return fail("login");
-  }
+  const { viewer } = await graphql<{ viewer: { login: string } }>(body.access_token, VIEWER_QUERY, {});
+  const path = retrospectivePath(viewer.login, { year: parseYear(year), palette: parsePalette(palette) });
+  const res = NextResponse.redirect(siteUrl() + path);
+  res.cookies.set(SESSION_COOKIE, await sealSession({ token: body.access_token, login: viewer.login }), sessionCookieOptions);
+  res.cookies.delete(STATE_COOKIE);
+  return res;
 }

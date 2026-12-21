@@ -21,11 +21,7 @@ Abra `http://localhost:3000`. Sem nenhuma variável configurada, `/demo` já mos
 | `NEXT_PUBLIC_SITE_URL` | Endereço público (OAuth e links do card) |
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | OAuth App, com callback em `<site>/api/auth/callback` |
 | `GITHUB_TOKEN` | Token do servidor com acesso de leitura somente a repositórios públicos. Também gera as prévias sociais. |
-| `SESSION_SECRET` | Segredo da sessão, com no mínimo 32 caracteres (`openssl rand -base64 32`) |
-| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Opcional. Limites e cache público compartilhados entre instâncias (Upstash Redis ou Vercel KV, que também aceita `KV_REST_API_URL` / `KV_REST_API_TOKEN`) |
-| `CLIENT_IP_HEADER` | Opcional, fora da Vercel. Cabeçalho com o IP real definido pelo provedor, como `cf-connecting-ip` |
-
-Na Vercel, sem `NEXT_PUBLIC_SITE_URL`, o site usa o domínio de produção do projeto.
+| `SESSION_SECRET` | Segredo da sessão (`openssl rand -base64 32`) |
 
 ## Rotas
 
@@ -44,15 +40,7 @@ Os temas disponíveis são `green`, `pink`, `blue` e `orange`. O verde é o padr
 
 As imagens de prévia das redes sociais usam `scope=public` e são geradas sem usar a sessão. Ao baixar ou compartilhar o arquivo do seu próprio perfil após entrar com o GitHub, o card usa `scope=self`, exige a sessão do titular e pode incluir atividade privada. O link da retrospectiva preserva ano, tema e fuso, e cada visita recebe os dados disponíveis para aquela sessão.
 
-### Proteção contra abuso
-
-- **Limites:** as estatísticas, as imagens e as coletas novas no GitHub têm um limite total e um limite por IP. O limite por IP vale também para a página da retrospectiva e para o versus. Quem entrou com o GitHub tem um limite próprio, porque usa o próprio token. Respostas `429` incluem `Retry-After`.
-- **IP do cliente:** na Vercel, o IP vem de `x-vercel-forwarded-for`. Em outros provedores, configure `CLIENT_IP_HEADER`. Sem um IP confiável, vale só o limite total.
-- **Coletas no GitHub:** independem do fuso, que entra só no cálculo dos horários. Elas ficam em cache por 1 hora no ano atual e por 24 horas nos anos anteriores. Um "usuário não encontrado" fica em cache por 10 minutos.
-- **Várias instâncias:** sem Upstash ou Vercel KV, os limites e o cache valem por instância. Com eles, os limites e o cache dos perfis públicos passam a ser compartilhados. Os dados de quem entrou com o GitHub nunca saem da memória da instância.
-- **Cabeçalhos de segurança:** o `next.config.ts` define CSP, `X-Frame-Options`, HSTS, `nosniff`, `Referrer-Policy` e `Permissions-Policy`.
-- **Sessão:** o logout revoga o token no GitHub e recusa pedidos vindos de outros sites.
-- **Recomendação para a Vercel:** ative o Firewall com uma regra de rate limit por IP para `/api/*` e para as páginas. Ela barra rajadas antes de chegarem ao app.
+As rotas de estatísticas e de imagem têm limites por instância. Na Vercel também há limite por cliente com base no cabeçalho de IP da plataforma. Consultas novas ao GitHub têm um limite separado. Respostas `429` incluem `Retry-After`. Em uma implantação com várias instâncias, esses limites se aplicam individualmente a cada uma.
 
 ### Vídeo dos stories
 

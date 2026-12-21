@@ -21,20 +21,8 @@ export interface CollectOptions {
   token: string;
   login: string;
   year: number;
-}
-
-/**
- * Atividade coletada, sem depender do fuso: guarda o instante (ms) de cada commit da amostra
- * e o histograma por hora é montado depois, com `hoursIn`. Assim o fuso não exige outra coleta.
- */
-export type CollectedActivity = Omit<RawActivity, "hours"> & { commitTimes: number[] };
-
-/** Commits por hora do dia (24 posições) no fuso indicado. */
-export function hoursIn(commitTimes: number[], timeZone: string): number[] {
-  const hours = Array(24).fill(0);
-  const hour = new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone });
-  for (const time of commitTimes) hours[Number(hour.format(time)) % 24]++;
-  return hours;
+  /** Fuso para o horário de pico, ex.: America/Sao_Paulo */
+  timeZone: string;
 }
 
 function yearRange(year: number) {
@@ -56,7 +44,7 @@ export async function collectContributionCalendar(token: string, login: string, 
   return result.user ? contributionSummary(result.user.contributionsCollection) : undefined;
 }
 
-export async function collectActivity({ token, login, year }: CollectOptions): Promise<CollectedActivity> {
+export async function collectActivity({ token, login, year, timeZone }: CollectOptions): Promise<RawActivity> {
   const { from, to } = yearRange(year);
   const prQuery = `author:${login} is:pr is:merged merged:${year}-01-01..${year}-12-31`;
 
@@ -107,7 +95,8 @@ export async function collectActivity({ token, login, year }: CollectOptions): P
   const days: DayCount[] = [...dayMap].map(([date, count]) => ({ date, count }));
 
   // Amostra de horário e linhas nos repositórios principais.
-  const commitTimes: number[] = [];
+  const hours = Array(24).fill(0);
+  const hour = new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone });
   let linesAdded = 0;
   let linesRemoved = 0;
   const top = [...repoActivity].sort((a, b) => b.commits - a.commits).slice(0, HISTORY_REPOS);
@@ -125,8 +114,7 @@ export async function collectActivity({ token, login, year }: CollectOptions): P
         const history = res.repository?.defaultBranchRef?.target.history;
         if (!history) return;
         for (const c of history.nodes) {
-          const time = Date.parse(c.committedDate);
-          if (Number.isFinite(time)) commitTimes.push(time);
+          hours[Number(hour.format(new Date(c.committedDate))) % 24]++;
           // Commits gigantes (dependências, arquivos gerados) distorcem as linhas.
           if (c.additions + c.deletions <= 5000) { linesAdded += c.additions; linesRemoved += c.deletions; }
         }
@@ -144,7 +132,7 @@ export async function collectActivity({ token, login, year }: CollectOptions): P
     totalCommits: collection.totalCommitContributions,
     contributions: contributionSummary(collection),
     days,
-    commitTimes,
+    hours,
     linesAdded,
     linesRemoved,
     repos: repoActivity.map(({ name, commits, language, isPublic }) => ({ name, commits, language, isPublic })),

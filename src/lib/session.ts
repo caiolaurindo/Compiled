@@ -19,7 +19,7 @@ const dec = new TextDecoder();
 
 async function key(): Promise<CryptoKey> {
   const secret = process.env.SESSION_SECRET;
-  if (!secret || secret.length < 32) throw new Error("SESSION_SECRET não configurado (mínimo 32 caracteres; gere com openssl rand -base64 32).");
+  if (!secret || secret.length < 16) throw new Error("SESSION_SECRET não configurado (mínimo 16 caracteres).");
   const hash = await crypto.subtle.digest("SHA-256", enc.encode(secret));
   return crypto.subtle.importKey("raw", hash, "AES-GCM", false, ["encrypt", "decrypt"]);
 }

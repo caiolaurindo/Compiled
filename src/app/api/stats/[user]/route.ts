@@ -9,7 +9,7 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/api/stats/[u
   const year = parseYear(request.nextUrl.searchParams.get("year"));
   const tz = parseTimeZone(request.nextUrl.searchParams.get("tz"));
   try {
-    await enforceRateLimit("stats", request.headers);
+    enforceRateLimit("stats", request.headers);
     const stats = await getStats(user, year, tz);
     return NextResponse.json(stats, { headers: { "Cache-Control": PRIVATE_NO_STORE } });
   } catch (e) {

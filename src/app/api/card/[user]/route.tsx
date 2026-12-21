@@ -20,7 +20,7 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/api/card/[us
 
   let stats;
   try {
-    await enforceRateLimit("card", request.headers);
+    enforceRateLimit("card", request.headers);
     stats = await getStats(user, year, parseTimeZone(params.get("tz")), scope);
   } catch (e) {
     const failure = apiFailure(e);

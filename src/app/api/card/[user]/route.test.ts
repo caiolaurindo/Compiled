@@ -22,12 +22,6 @@ vi.mock("next/og", () => ({
   },
 }));
 
-/** A coleta devolve os instantes dos commits; o histograma por hora sai no cálculo. */
-function collected(year: number, overrides: Partial<ReturnType<typeof sampleActivity>>) {
-  const { hours: _hours, ...activity } = { ...sampleActivity(year), ...overrides };
-  return { ...activity, commitTimes: [Date.UTC(year, 2, 1, 15)] };
-}
-
 describe("separação entre cards públicos e pessoais", () => {
   it.each(["retrospective", "personality", "roast"])("isola o card público e pessoal (%s)", async variant => {
     const user = `octocard-${variant}`;
@@ -35,7 +29,8 @@ describe("separação entre cards públicos e pessoais", () => {
     const path = `http://localhost/api/card/${user}?format=landscape&year=2025&theme=pink&tz=Asia%2FTokyo&variant=${variant}`;
     vi.stubEnv("GITHUB_TOKEN", "public-fixture");
     try {
-      vi.mocked(collectActivity).mockImplementation(async ({ token, login, year }) => collected(year, {
+      vi.mocked(collectActivity).mockImplementation(async ({ token, login, year }) => ({
+        ...sampleActivity(year),
         login,
         totalCommits: token === "public-fixture" ? 10 : 42,
         reviews: token === "public-fixture" ? 0 : 30,
@@ -56,9 +51,7 @@ describe("separação entre cards públicos e pessoais", () => {
       expect(publicProps.stats.archetype.id).toBe("architect");
       expect(publicProps.stats.year).toBe(2025);
       expect(publicProps.palette.label).toBe("Rosa");
-      expect(collectActivity).toHaveBeenCalledWith({ login: user, token: "public-fixture", year: 2025 });
-      // 15h UTC no fuso pedido (Tóquio, UTC+9) vira meia-noite.
-      expect(publicProps.stats.peakHour).toBe(0);
+      expect(collectActivity).toHaveBeenCalledWith(expect.objectContaining({ login: user, token: "public-fixture", timeZone: "Asia/Tokyo" }));
 
       vi.mocked(getSession).mockResolvedValue(null);
       const anonymous = await GET(new NextRequest(`${path}&scope=public`), context);
@@ -74,7 +67,9 @@ describe("separação entre cards públicos e pessoais", () => {
   it("só oferece personalidade e Roast para anos com commits", async () => {
     vi.stubEnv("GITHUB_TOKEN", "public-fixture");
     try {
-      vi.mocked(collectActivity).mockImplementationOnce(async ({ login, year }) => collected(year, { login, totalCommits: 0, days: [] }));
+      vi.mocked(collectActivity).mockImplementationOnce(async ({ login, year }) => ({
+        ...sampleActivity(year), login, totalCommits: 0, days: [],
+      }));
       const context = { params: Promise.resolve({ user: "octocard-empty" }) };
       const path = "http://localhost/api/card/octocard-empty?year=2025&scope=public";
       for (const variant of ["personality", "roast"]) {
