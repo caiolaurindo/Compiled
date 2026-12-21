@@ -14,7 +14,7 @@ it("identifica o card de personalidade no endereço e no nome do arquivo", () =>
     year: 2025, palette: "blue", format: "story", timeZone: "Asia/Tokyo", scope: "self", variant, download: true,
   });
   expect(path).toBe("/api/card/demo?format=story&year=2025&theme=blue&tz=Asia%2FTokyo&scope=self&variant=personality&download=1");
-  expect(cardFilename("demo", 2025, "story", variant)).toBe("compiled-demo-2025-personalidade-story.png");
+  expect(cardFilename("demo", 2025, "story", variant)).toBe("recompiled-demo-2025-personalidade-story.png");
   expect(parseCardVariant("invalido")).toBe("retrospective");
 });
 

@@ -31,7 +31,7 @@ export default async function Home(props: PageProps<"/">) {
       />
 
       <footer className={s.footer}>
-        <span>Seu ano, compiled.</span>
+        <span>Seu ano, recompiled.</span>
         <span>Só lemos dados públicos, ou os seus quando você entra.</span>
       </footer>
     </main>

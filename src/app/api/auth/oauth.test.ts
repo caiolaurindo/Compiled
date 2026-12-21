@@ -6,8 +6,8 @@ import { GET as start } from "./login/route";
 import { GET as finish } from "./callback/route";
 
 vi.mock("@/lib/session", () => ({
-  STATE_COOKIE: "compiled_oauth_state",
-  SESSION_COOKIE: "compiled_session",
+  STATE_COOKIE: "recompiled_oauth_state",
+  SESSION_COOKIE: "recompiled_session",
   sealSession: vi.fn(async () => "test-session"),
   sessionCookieOptions: {},
 }));
@@ -17,7 +17,7 @@ vi.mock("@/lib/github", () => ({
   graphql: vi.fn(async () => ({ viewer: { login: "octocat" } })),
 }));
 
-const ORIGIN = "https://compiled.test";
+const ORIGIN = "https://recompiled.test";
 const exchange = vi.fn(async () => Response.json({ access_token: "test-token" }));
 
 async function startLogin(query: string) {

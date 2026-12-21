@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Logo } from "@/components/ui/Cells";
 import s from "./versus.module.css";
 
 export const metadata: Metadata = {
@@ -14,8 +13,7 @@ export default function VersusLayout({ children }: { children: ReactNode }) {
     <main className={s.page}>
       <header>
         <Link className={s.brand} href="/">
-          <Logo size="5px" gap="1px" />
-          compiled
+          recompiled
         </Link>
       </header>
       {children}

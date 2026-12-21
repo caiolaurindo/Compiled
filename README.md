@@ -1,6 +1,6 @@
-# Compiled
+# recompiled
 
-> Your year, compiled.
+> Your year, recompiled.
 
 Uma retrospectiva anual da sua atividade no GitHub, em formato de stories, com cards da retrospectiva e da sua personalidade para compartilhar.
 

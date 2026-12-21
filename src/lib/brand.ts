@@ -1,5 +1,5 @@
 /**
- * Compiled — tokens da marca para uso em TypeScript (SVG, canvas, geração de imagens).
+ * recompiled — tokens da marca para uso em TypeScript (SVG, canvas, geração de imagens).
  * Mantenha em sincronia com src/styles/tokens.css.
  */
 
@@ -88,22 +88,24 @@ export const colors = {
 export const fonts = {
   display: '"Space Grotesk", "Inter", "Segoe UI", system-ui, sans-serif',
   mono: '"JetBrains Mono", "Fira Code", Consolas, monospace',
+  brand: '"Unbounded", "Space Grotesk", system-ui, sans-serif',
 } as const;
 
 export type SlideTheme = "dark" | "accent" | "neon" | "deep";
 
-/** Símbolo da marca (variação "o ano compilando"). "." = célula vazia. */
+/** Símbolo da marca: "re" em quadradinhos com sombra. "." = célula vazia. Mantenha igual ao de scripts/generate-brand.mjs. */
 export const logoPattern = [
-  "..21111",
-  ".221111",
-  "32.....",
-  "33.....",
-  "43.....",
-  ".344444",
-  "..44444",
+  "44.44..444..",
+  "44444144144.",
+  "444111441441",
+  "4411..444441",
+  "441...441111",
+  "441...441...",
+  "441....4444.",
+  ".11.....1111",
 ] as const;
 
 export const brand = {
-  name: "Compiled",
-  tagline: "Your year, compiled.",
+  name: "recompiled",
+  tagline: "Your year, recompiled.",
 } as const;

@@ -24,6 +24,7 @@ interface CardProps {
 
 const DISPLAY = "Space Grotesk";
 const MONO = "JetBrains Mono";
+const BRAND = "Unbounded";
 
 /* ---------- peças de células ---------- */
 
@@ -184,8 +185,8 @@ function Story({ stats, url, palette }: CardProps) {
     <div style={{ width: W, height: 1920, display: "flex", flexDirection: "column", position: "relative", background: colors.bg, color: colors.text, fontFamily: DISPLAY, padding: `72px ${PAD}px 0` }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-          <Matrix rows={logoRows} size={7} gap={2} levels={levels} />
-          <span style={{ fontSize: 44, fontWeight: 700, letterSpacing: "-0.03em" }}>compiled</span>
+          <Matrix rows={logoRows} size={6} gap={1.5} levels={levels} />
+          <span style={{ fontFamily: BRAND, fontSize: 40, fontWeight: 700, letterSpacing: "-0.04em" }}>recompiled</span>
         </div>
         <span style={{ fontFamily: MONO, fontSize: 30, color: colors.textMuted }}>@{stats.login}</span>
       </div>
@@ -240,8 +241,8 @@ function Landscape({ stats, url, palette }: CardProps) {
     <div style={{ width: W, height: 630, display: "flex", flexDirection: "column", position: "relative", background: colors.bg, color: colors.text, fontFamily: DISPLAY, padding: `44px ${PAD}px 0` }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <Matrix rows={logoRows} size={4} gap={1} levels={levels} />
-          <span style={{ fontSize: 26, fontWeight: 700, letterSpacing: "-0.03em" }}>compiled</span>
+          <Matrix rows={logoRows} size={3.5} gap={1} levels={levels} />
+          <span style={{ fontFamily: BRAND, fontSize: 24, fontWeight: 700, letterSpacing: "-0.04em" }}>recompiled</span>
         </div>
         <span style={{ fontFamily: MONO, fontSize: 18, color: colors.textMuted }}>@{stats.login}</span>
       </div>
@@ -296,8 +297,8 @@ function PersonalityCard({ stats, url, palette, format }: CardProps & { format: 
     <div style={{ display: "flex", flexDirection: "column", position: "relative", width, height, padding: `${story ? 72 : 38}px ${pad}px ${footerHeight}px`, background: colors.bg, color: colors.text, fontFamily: DISPLAY }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ display: "flex", alignItems: "center", gap: story ? 20 : 14 }}>
-          <Matrix rows={logoRows} size={story ? 7 : 4} gap={story ? 2 : 1} levels={levels} />
-          <span style={{ fontSize: story ? 44 : 26, fontWeight: 700, letterSpacing: "-0.03em" }}>compiled</span>
+          <Matrix rows={logoRows} size={story ? 6 : 3.5} gap={story ? 1.5 : 1} levels={levels} />
+          <span style={{ fontFamily: BRAND, fontSize: story ? 40 : 24, fontWeight: 700, letterSpacing: "-0.04em" }}>recompiled</span>
         </div>
         <span style={{ fontFamily: MONO, fontSize: story ? 28 : 18, color: colors.textMuted }}>
           {`@${stats.login} · ${stats.year}`}
@@ -340,8 +341,8 @@ function RoastCard({ stats, url, palette, format }: CardProps & { format: CardFo
     <div style={{ display: "flex", flexDirection: "column", position: "relative", width, height, padding: `${story ? 72 : 38}px ${pad}px ${footer}px`, background: colors.bg, color: colors.text, fontFamily: DISPLAY }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div style={{ display: "flex", alignItems: "center", gap: story ? 20 : 14 }}>
-          <Matrix rows={logoRows} size={story ? 7 : 4} gap={story ? 2 : 1} levels={levels} />
-          <span style={{ fontSize: story ? 44 : 26, fontWeight: 700, letterSpacing: "-0.03em" }}>compiled</span>
+          <Matrix rows={logoRows} size={story ? 6 : 3.5} gap={story ? 1.5 : 1} levels={levels} />
+          <span style={{ fontFamily: BRAND, fontSize: story ? 40 : 24, fontWeight: 700, letterSpacing: "-0.04em" }}>recompiled</span>
         </div>
         <span style={{ fontFamily: MONO, fontSize: story ? 28 : 18, color: colors.textMuted }}>
           {`@${stats.login} · ${stats.year}`}

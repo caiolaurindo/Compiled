@@ -100,5 +100,5 @@ export function barRects(count: number, stageWidth: number = VIDEO_STAGE.width, 
 }
 
 export function videoFilename(login: string, year: number, slideId: string): string {
-  return `compiled-${login}-${year}-${slideId}.mp4`;
+  return `recompiled-${login}-${year}-${slideId}.mp4`;
 }

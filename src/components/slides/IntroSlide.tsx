@@ -5,7 +5,7 @@ import s from "./slides.module.css";
 export function IntroSlide({ stats }: SlideProps) {
   return (
     <SlideFrame theme="dark" className={s.intro} label="Abertura">
-      <Logo size="7cqw" gap="1.4cqw" animate />
+      <Logo size="4cqw" gap="0.8cqw" animate />
       <h1 className={s.introTitle}>
         Seu {stats.year},<br />
         compilado.

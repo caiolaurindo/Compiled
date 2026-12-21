@@ -44,7 +44,7 @@ export function Cells({ matrix, size, gap, animate, stagger = 6, fillByRow, clas
 }
 
 export function Logo({ size, gap, animate }: { size: string; gap: string; animate?: boolean }) {
-  return <Cells matrix={logoMatrix(logoPattern)} size={size} gap={gap} animate={animate} stagger={28} label="Compiled" />;
+  return <Cells matrix={logoMatrix(logoPattern)} size={size} gap={gap} animate={animate} stagger={28} label="recompiled" />;
 }
 
 export function PixelNumber({ value, size, gap, animate }: { value: number | string; size: string; gap: string; animate?: boolean }) {

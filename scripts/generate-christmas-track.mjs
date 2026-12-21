@@ -308,7 +308,7 @@ for (let i = 0; i < N; i++) {
 }
 
 // --- WAV float 32 temporário e codificação AAC com loudness igual à trilha lofi ---
-const dir = mkdtempSync(join(tmpdir(), "compiled-xmas-"));
+const dir = mkdtempSync(join(tmpdir(), "recompiled-xmas-"));
 const wav = join(dir, "natal.wav");
 {
   const data = Buffer.alloc(N * 2 * 4);

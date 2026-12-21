@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Compiled — card de compartilhamento</title>
+<title>recompiled — card de compartilhamento</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&family=Unbounded:wght@700&display=swap" rel="stylesheet">
 <style>
 /*
  * Protótipo do card de compartilhamento.
@@ -67,7 +67,7 @@ html, body { background: #010409; color: var(--text); font-family: var(--display
 
 /* marca */
 .brand { display: flex; align-items: center; }
-.brand .word { font-weight: 700; letter-spacing: -0.03em; }
+.brand .word { font-family: "Unbounded", var(--display); font-weight: 700; letter-spacing: -0.04em; }
 .brand .year { font-family: var(--mono); color: var(--muted); }
 
 /* anotações sobre o grid do ano */
@@ -98,7 +98,7 @@ html, body { background: #010409; color: var(--text); font-family: var(--display
 .story { width: 1080px; height: 1920px; padding: 72px 80px 0; }
 .story .brand { gap: 22px; justify-content: space-between; }
 .story .brand .left { display: flex; align-items: center; gap: 20px; }
-.story .brand .word { font-size: 44px; }
+.story .brand .word { font-size: 40px; }
 .story .handle { font-family: var(--mono); font-size: 30px; color: var(--muted); }
 .story .hero { margin-top: 76px; }
 .story .hero-sub { display: flex; align-items: baseline; justify-content: space-between; margin-top: 32px; }
@@ -182,7 +182,7 @@ const DATA = {
   peakDay: { m: 9, d: 14, count: 23 },
   streakRange: [[9, 5], [9, 17]], // 5/out a 17/out
   langs: [["TypeScript", 62, 4], ["JavaScript", 18, 3], ["CSS", 11, 2], ["Python", 9, 1]],
-  url: "compiled.app/caiolaurindo",
+  url: "recompiled.app/caiolaurindo",
 };
 const MONTHS = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
 
@@ -239,8 +239,8 @@ function cellGrid(cols, rows, size, gap, levelAt) {
 }
 
 /* o símbolo: o C de src/lib/brand.ts */
-const LOGO = ["..21111", ".221111", "32.....", "33.....", "43.....", ".344444", "..44444"];
-const logo = (size, gap) => cellGrid(7, 7, size, gap, (c, r) => LOGO[r][c] === "." ? null : +LOGO[r][c]);
+const LOGO = ["44.44..444..", "44444144144.", "444111441441", "4411..444441", "441...441111", "441...441...", "441....4444.", ".11.....1111"];
+const logo = (size, gap) => cellGrid(12, 8, size, gap, (c, r) => LOGO[r][c] === "." ? null : +LOGO[r][c]);
 
 /* número em pixels 5×7, desenhado nas células do grid */
 const GLYPHS = {
@@ -338,7 +338,7 @@ function facts() {
 }
 function brandRow(cell, gap) {
   const row = el("div", "brand"); const left = el("div", "left");
-  left.append(logo(cell, gap), el("span", "word", "compiled"));
+  left.append(logo(cell, gap), el("span", "word", "recompiled"));
   row.append(left, el("span", "handle", "@" + DATA.user));
   return row;
 }
@@ -346,7 +346,7 @@ const foot = () => el("div", "foot", `<span class="url">${DATA.url}</span><span 
 
 /* ================= montagem ================= */
 const story = document.getElementById("story");
-story.append(brandRow(7, 2));
+story.append(brandRow(6, 1.5));
 const hero = el("div", "hero"); hero.append(pixelNumber(String(DATA.commits), 40, 7)); story.append(hero);
 story.append(el("div", "hero-sub", `<span class="what">commits em ${DATA.year}</span><span class="rate"><b>${DATA.perDay}</b> por dia</span>`));
 story.append(el("div", "arch", DATA.archetype.join("<br>")));
@@ -356,7 +356,7 @@ const langs = el("div", "langs"); langs.append(langStrip(50, 2, 14, 4.37), legen
 story.append(langs, facts(), foot());
 
 const land = document.getElementById("land");
-land.append(brandRow(4, 1));
+land.append(brandRow(3.5, 1));
 const ltop = el("div", "top");
 const lh = el("div"); lh.append(pixelNumber(String(DATA.commits), 15, 3));
 const lt = el("div", "", `<div class="what">commits<br>em ${DATA.year}</div><div class="rate"><b>${DATA.perDay}</b> por dia</div><div class="arch">${DATA.archetype.join("<br>")}</div>`);

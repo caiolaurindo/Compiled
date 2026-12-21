@@ -1,4 +1,4 @@
-// Gera os SVGs da marca do Compiled em public/brand e o favicon em public/.
+// Gera os SVGs da marca do recompiled em public/brand e o favicon em public/.
 // Uso: node scripts/generate-brand.mjs
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -20,23 +20,24 @@ const BG = "#0d1117";
 const TEXT_DARK_BG = "#e6edf3";
 const TEXT_LIGHT_BG = "#0d1117";
 
-// Variação B, "o ano compilando": começa escuro em cima e acende até o fim do C.
-// "." = célula vazia (não desenhada)
+// Símbolo do recompiled: "re" em quadradinhos com sombra (mesmo desenho de logoPattern em src/lib/brand.ts).
+// Letras no nível 4, sombra no nível 1 uma célula para baixo e para a direita. "." = célula vazia.
 const MARK = [
-  "..21111",
-  ".221111",
-  "32.....",
-  "33.....",
-  "43.....",
-  ".344444",
-  "..44444",
+  "44.44..444..",
+  "44444144144.",
+  "444111441441",
+  "4411..444441",
+  "441...441111",
+  "441...441...",
+  "441....4444.",
+  ".11.....1111",
 ];
 
-// Versão simplificada para tamanhos pequenos (favicon 16/32px)
-const MARK_SMALL = ["444", "4..", "444"];
-
-const FONT_DISPLAY = "'Space Grotesk', 'Inter', 'Segoe UI', sans-serif";
-const FONT_MONO = "'JetBrains Mono', 'Fira Code', Consolas, monospace";
+const FONT_BRAND = "'Unbounded', 'Space Grotesk', 'Segoe UI', sans-serif";
+// Largura de "recompiled" na Unbounded 700, em em (medida no arquivo da fonte).
+const WORD_EM = 7.06;
+const TRACKING = -0.04;
+const wordWidth = (fontSize) => fontSize * (WORD_EM + TRACKING * 9);
 
 const r = (n) => Math.round(n * 100) / 100;
 
@@ -67,55 +68,55 @@ function svg(w, h, body, title) {
 `;
 }
 
+function word(x, y, fontSize, color) {
+  return `<text x="${r(x)}" y="${r(y)}" dominant-baseline="central" font-family="${FONT_BRAND}" font-weight="700" font-size="${fontSize}" letter-spacing="${r(fontSize * TRACKING)}" fill="${color}">recompiled</text>`;
+}
+
 const files = {};
 
 // 1. Símbolo (fundo transparente)
 {
   const cell = 16, gap = 4;
   const { w, h } = size(MARK, cell, gap);
-  files["brand/logo-mark.svg"] = svg(w, h, cells(MARK, { cell, gap }), "Compiled");
+  files["brand/logo-mark.svg"] = svg(w, h, cells(MARK, { cell, gap }), "recompiled");
 }
 
 // 2. Ícone de app (fundo escuro, cantos arredondados) — 512x512
 {
-  const S = 512, cell = 44, gap = 12;
+  const S = 512, cell = 30, gap = 5;
   const { w, h } = size(MARK, cell, gap);
   const body = `<rect width="${S}" height="${S}" rx="112" fill="${BG}"/>
   ${cells(MARK, { cell, gap, ox: (S - w) / 2, oy: (S - h) / 2 })}`;
-  files["brand/app-icon.svg"] = svg(S, S, body, "Compiled");
+  files["brand/app-icon.svg"] = svg(S, S, body, "recompiled");
 }
 
-// 3. Favicon (versão 3x3, legível em 16px)
+// 3. Favicon (o mesmo "re" com sombra, ocupando quase todo o quadrado)
 {
-  const S = 32, cell = 7, gap = 2;
-  const { w, h } = size(MARK_SMALL, cell, gap);
+  const S = 32, cell = 2.2, gap = 0.3;
+  const { w, h } = size(MARK, cell, gap);
   const body = `<rect width="${S}" height="${S}" rx="7" fill="${BG}"/>
-  ${cells(MARK_SMALL, { cell, gap, ox: (S - w) / 2, oy: (S - h) / 2, radius: 0.18 })}`;
-  files["favicon.svg"] = svg(S, S, body, "Compiled");
+  ${cells(MARK, { cell, gap, ox: (S - w) / 2, oy: (S - h) / 2, radius: 0.18 })}`;
+  files["favicon.svg"] = svg(S, S, body, "recompiled");
 }
 
-// 4. Logo horizontal: símbolo + "compiled"
+// 4. Logo horizontal: símbolo + "recompiled"
 function horizontal(textColor, withBg) {
-  const cell = 8, gap = 2.4, pad = withBg ? 32 : 0;
+  const cell = 6, gap = 1.5, pad = withBg ? 32 : 0;
   const { w: mw, h: mh } = size(MARK, cell, gap);
-  const fontSize = 64, textX = pad + mw + 22, textW = fontSize * 4.45;
-  const W = textX + textW + pad, H = mh + pad * 2;
+  const fontSize = 52, textX = pad + mw + 22;
+  const W = textX + wordWidth(fontSize) + pad, H = mh + pad * 2;
   const body = `${withBg ? `<rect width="${r(W)}" height="${r(H)}" rx="20" fill="${BG}"/>\n  ` : ""}${cells(MARK, { cell, gap, ox: pad, oy: pad })}
-  <text x="${r(textX)}" y="${r(pad + mh / 2)}" dominant-baseline="central" font-family="${FONT_DISPLAY}" font-weight="700" font-size="${fontSize}" letter-spacing="-2.5" fill="${textColor}">compiled</text>`;
-  return svg(W, H, body, "Compiled");
+  ${word(textX, pad + mh / 2, fontSize, textColor)}`;
+  return svg(W, H, body, "recompiled");
 }
 files["brand/logo-horizontal.svg"] = horizontal(TEXT_DARK_BG, false);
 files["brand/logo-horizontal-light.svg"] = horizontal(TEXT_LIGHT_BG, false);
 files["brand/logo-horizontal-bg.svg"] = horizontal(TEXT_DARK_BG, true);
 
-// 5. Logo em que o C é a primeira letra: [C]ompiled.
+// 5. Só o nome, em branco (é o logo do topo da página inicial).
 {
-  const cell = 6.4, gap = 1.9;
-  const { w: mw, h: mh } = size(MARK, cell, gap);
-  const fontSize = 60, textX = mw + 8, textW = fontSize * 0.6 * 8;
-  const body = `${cells(MARK, { cell, gap })}
-  <text x="${r(textX)}" y="${r(mh / 2)}" dominant-baseline="central" font-family="${FONT_MONO}" font-weight="700" font-size="${fontSize}" fill="${TEXT_DARK_BG}">ompiled<tspan fill="${LEVELS[4]}">.</tspan></text>`;
-  files["brand/logo-wordmark.svg"] = svg(textX + textW, mh, body, "Compiled");
+  const fontSize = 64, H = 80;
+  files["brand/logo-wordmark.svg"] = svg(wordWidth(fontSize), H, word(0, H / 2, fontSize, TEXT_DARK_BG), "recompiled");
 }
 
 for (const [name, content] of Object.entries(files)) {

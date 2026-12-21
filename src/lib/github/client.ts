@@ -28,7 +28,7 @@ export async function graphql<T>(token: string, query: string, variables: Record
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
-      "User-Agent": "compiled-app",
+      "User-Agent": "recompiled-app",
     },
     body: JSON.stringify({ query, variables }),
     cache: "no-store",

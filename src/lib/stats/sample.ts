@@ -70,7 +70,7 @@ export function sampleActivity(year = 2026): RawActivity {
     linesAdded: 48_210,
     linesRemoved: 19_034,
     repos: [
-      { name: "caiolaurindo/compiled", commits: 190, language: "TypeScript", isPublic: true },
+      { name: "caiolaurindo/recompiled", commits: 190, language: "TypeScript", isPublic: true },
       { name: "api-gateway", commits: 96, language: "TypeScript" },
       { name: "design-system", commits: 82, language: "TypeScript" },
       { name: "landing", commits: 63, language: "JavaScript" },

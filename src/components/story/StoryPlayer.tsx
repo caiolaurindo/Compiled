@@ -32,7 +32,7 @@ interface Props {
   initialCard: CardVariant;
   /** Login usado nas rotas da API (pode ser "demo"). */
   routeLogin: string;
-  /** Endereço curto mostrado no card, ex.: compiled.app/caio */
+  /** Endereço curto mostrado no card, ex.: recompiled.app/caio */
   displayUrl: string;
   /** Endereço completo para compartilhar. */
   shareUrl: string;

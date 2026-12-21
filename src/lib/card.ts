@@ -28,7 +28,7 @@ export function parseCardVariant(value: string | string[] | null | undefined): C
 
 export function cardFilename(login: string, year: number, format: CardFormat, variant: CardVariant): string {
   const suffix = variant === "personality" ? "-personalidade" : variant === "roast" ? "-roast" : "";
-  return `compiled-${login}-${year}${suffix}-${format}.png`;
+  return `recompiled-${login}-${year}${suffix}-${format}.png`;
 }
 
 export function cardPath(login: string, options: CardOptions): string {

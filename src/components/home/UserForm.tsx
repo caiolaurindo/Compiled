@@ -3,7 +3,7 @@
 import { useState, type CSSProperties, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Cells, Logo } from "@/components/ui/Cells";
+import { Cells } from "@/components/ui/Cells";
 import { defaultPalette, paletteIds, palettes, paletteStyle, parsePalette } from "@/lib/brand";
 import { isValidLogin } from "@/lib/github/login";
 import { DEMO_LOGIN, retrospectiveLoginPath, retrospectivePath } from "@/lib/retrospective";
@@ -151,8 +151,7 @@ export function UserForm({ currentYear, firstYear, sessionLogin, canLogin, login
     <>
       <header className={s.header} style={paletteStyle(palette) as CSSProperties}>
         <Link href="/" className={s.brand}>
-          <Logo size="5px" gap="1px" />
-          compiled
+          recompiled
         </Link>
 
         <div className={s.headerEnd}>
@@ -197,7 +196,7 @@ export function UserForm({ currentYear, firstYear, sessionLogin, canLogin, login
             </>
           ) : (
             <>
-              <h1 className={s.title}>Seu <span>{year}</span>, compilado.</h1>
+              <h1 className={s.title}>Seu <span>{year}</span>, recompilado.</h1>
               <p className={s.lead}>
                 <span className={s.fullLead}>
   Explore seus commits, contribuições, linguagens favoritas e horários produtivos em uma retrospectiva interativa.</span>

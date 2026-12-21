@@ -1,6 +1,6 @@
-# Compiled
+# recompiled
 
-“Your year, compiled.” é uma retrospectiva anual da atividade no GitHub em formato de stories, com um card para compartilhar. Mantenha os textos da interface em português do Brasil.
+“Your year, recompiled.” é uma retrospectiva anual da atividade no GitHub em formato de stories, com um card para compartilhar. Mantenha os textos da interface em português do Brasil.
 
 ## Desenvolvimento e verificação
 

@@ -1,5 +1,5 @@
 /*
- * Compiled — design tokens
+ * recompiled — design tokens
  * Fonte única da verdade para cores, tipografia e espaçamentos.
  * Os valores de cor também estão em src/lib/brand.ts (para uso em JS/SVG).
  */
@@ -33,6 +33,7 @@
   /* Tipografia */
   --font-display: "Space Grotesk", "Inter", "Segoe UI", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", "Fira Code", Consolas, monospace;
+  --font-brand: "Unbounded", "Space Grotesk", system-ui, sans-serif;
 
   --text-xs: 0.75rem;   /* 12px — legendas, posição do slide */
   --text-sm: 0.875rem;  /* 14px */

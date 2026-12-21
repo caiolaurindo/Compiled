@@ -5,8 +5,8 @@ import { cookies } from "next/headers";
  * Sessão guardada num cookie httpOnly, criptografada com AES-GCM.
  * Guarda o token OAuth e o login de quem entrou.
  */
-export const SESSION_COOKIE = "compiled_session";
-export const STATE_COOKIE = "compiled_oauth_state";
+export const SESSION_COOKIE = "recompiled_session";
+export const STATE_COOKIE = "recompiled_oauth_state";
 const MAX_AGE = 60 * 60 * 24 * 30; // 30 dias
 
 export interface Session {

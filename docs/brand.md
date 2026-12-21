@@ -1,11 +1,19 @@
-# Identidade visual — Compiled
+# Identidade visual — recompiled
 
-> Your year, compiled.
+> Your year, recompiled.
 
 ## Símbolo
 
-Um **C feito com os quadradinhos do grid de contribuições**. Os quadrados começam escuros no topo
-e acendem até o verde mais forte no fim do C: o ano sendo "compilado".
+Um **"re" feito com os quadradinhos do grid de contribuições**, com uma sombra no nível 1 deslocada
+uma célula para baixo e para a direita. As letras ficam no nível 4. O "re" é o começo do nome e a
+ideia do projeto: o ano compilado de novo. O desenho fica em `logoPattern` (`src/lib/brand.ts`) e
+em `scripts/generate-brand.mjs`; mantenha os dois iguais.
+
+## Nome
+
+O nome é sempre **recompiled**, em minúsculas. No topo do site ele aparece só como texto, em
+Unbounded 700 e na cor `--color-text`, sem o símbolo. O símbolo com o nome ao lado fica para o card
+de compartilhamento e para os logos horizontais.
 
 | Arquivo | Uso |
 |---|---|
@@ -13,13 +21,13 @@ e acendem até o verde mais forte no fim do C: o ano sendo "compilado".
 | `public/brand/logo-horizontal.svg` | Símbolo + nome, para fundos escuros |
 | `public/brand/logo-horizontal-light.svg` | Símbolo + nome, para fundos claros |
 | `public/brand/logo-horizontal-bg.svg` | Símbolo + nome com fundo escuro embutido |
-| `public/brand/logo-wordmark.svg` | O C como primeira letra: [C]ompiled. |
+| `public/brand/logo-wordmark.svg` | Só o nome, em branco |
 | `public/brand/app-icon.svg` | Ícone de app (512×512) |
-| `public/favicon.svg` | Favicon (versão 3×3, legível em 16px) |
+| `public/favicon.svg` | Favicon (o mesmo "re" com sombra) |
 
 Os SVGs são gerados por `node scripts/generate-brand.mjs`: para mudar o logo, edite o script, não os arquivos.
 
-**Fontes nos logos com texto:** os SVGs usam texto com Space Grotesk / JetBrains Mono. Onde a fonte não
+**Fontes nos logos com texto:** os SVGs usam texto em Unbounded. Onde a fonte não
 estiver carregada, cai no fallback. Antes de usar fora do site (redes sociais, apresentações),
 converta o texto em contornos (outlines) num editor como Figma ou Inkscape.
 
@@ -50,6 +58,7 @@ Os emblemas de personalidade usam os níveis dedicados de `personalityLevels` no
 
 ## Tipografia
 
+- **Unbounded** (700): só o nome "recompiled".
 - **Space Grotesk** (700): títulos e frases dos slides.
 - **JetBrains Mono** (500/700): números, datas e rótulos pequenos.
 

@@ -6,7 +6,7 @@ import s from "./problem.module.css";
 export function Problem({ title, body, loginHref }: { title: string; body: string; loginHref?: string }) {
   return (
     <main className={s.wrap}>
-      <Logo size="10px" gap="2px" />
+      <Logo size="7px" gap="1.5px" />
       <h1 className={s.title}>{title}</h1>
       <p className={s.body}>{body}</p>
       <div className={s.actions}>

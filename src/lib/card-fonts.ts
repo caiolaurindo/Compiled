@@ -10,6 +10,7 @@ const FILES: [string, string, 400 | 500 | 700][] = [
   ["Space Grotesk", "space-grotesk/files/space-grotesk-latin-700-normal.woff", 700],
   ["JetBrains Mono", "jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff", 400],
   ["JetBrains Mono", "jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff", 700],
+  ["Unbounded", "unbounded/files/unbounded-latin-700-normal.woff", 700],
 ];
 
 let cached: Promise<Font[]> | null = null;

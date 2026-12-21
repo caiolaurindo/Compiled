@@ -72,6 +72,6 @@ describe("soundtrackFor", () => {
 
 describe("videoFilename", () => {
   it("inclui a tela no nome do arquivo", () => {
-    expect(videoFilename("demo", 2025, "streak")).toBe("compiled-demo-2025-streak.mp4");
+    expect(videoFilename("demo", 2025, "streak")).toBe("recompiled-demo-2025-streak.mp4");
   });
 });
