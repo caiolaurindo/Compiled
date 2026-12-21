@@ -10,4 +10,4 @@ dist/
 
 next-env.d.ts
 *.tsbuildinfo
-AGENTS.md
+plano.md

@@ -34,7 +34,7 @@ export function YearSlide({ stats }: SlideProps) {
             </span>
           );
         })}
-        <Cells matrix={matrix} size="calc(var(--step) * 0.8)" gap="calc(var(--step) * 0.2)" className={s.yearGrid} animate stagger={1} label="Grid de commits do ano" />
+        <Cells matrix={matrix} size="calc(var(--step) * 0.8)" gap="calc(var(--step) * 0.2)" className={s.yearGrid} animate fillByRow stagger={3} label="Grid de commits do ano" />
         {streak && (
           <>
             <div className={s.bracket} style={{ left: right, top: at(sA), height: `calc(var(--step) * ${sB - sA + 1})` } as CSSProperties} />

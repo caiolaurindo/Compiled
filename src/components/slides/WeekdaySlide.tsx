@@ -9,7 +9,7 @@ export function WeekdaySlide({ stats }: SlideProps) {
   const total = stats.weekdays.reduce((a, b) => a + b, 0);
   const share = Math.round((stats.weekdays[fav] / total) * 100);
   return (
-    <SlideFrame theme="green" label={`Dia favorito: ${name}`}>
+    <SlideFrame theme="accent" label={`Dia favorito: ${name}`}>
       <p className={s.lead}>O seu dia da semana</p>
       <h2 className={s.title} style={{ fontSize: "16cqw", marginTop: "4cqw" }}>
         {name.charAt(0).toUpperCase() + name.slice(1)}.
@@ -26,7 +26,7 @@ export function WeekdaySlide({ stats }: SlideProps) {
         </div>
       </div>
       <p className={s.lead} style={{ marginTop: "7cqw" }}>
-        <b>{share}%</b> dos seus commits caíram numa {name}.
+        <b>{share}%</b> dos commits com dia registrado caíram numa {name}.
       </p>
     </SlideFrame>
   );

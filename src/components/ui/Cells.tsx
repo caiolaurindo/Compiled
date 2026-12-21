@@ -13,12 +13,14 @@ export interface CellsProps {
   animate?: boolean;
   /** Atraso por célula em ms, a partir da ordem de leitura (coluna, depois linha). */
   stagger?: number;
+  /** Ordem de preenchimento para grades em que cada semana é uma linha. */
+  fillByRow?: boolean;
   className?: string;
   style?: CSSProperties;
   label?: string;
 }
 
-export function Cells({ matrix, size, gap, animate, stagger = 6, className, style, label }: CellsProps) {
+export function Cells({ matrix, size, gap, animate, stagger = 6, fillByRow, className, style, label }: CellsProps) {
   const cols = matrix[0]?.length ?? 0;
   return (
     <div
@@ -30,7 +32,11 @@ export function Cells({ matrix, size, gap, animate, stagger = 6, className, styl
     >
       {matrix.flatMap((row, r) =>
         row.map((lv, c) => (
-          <i key={`${r}-${c}`} className={`${s.cell} ${lv < 0 ? s.void : s["l" + lv]}`} style={animate ? ({ "--d": (c * matrix.length + r) * stagger } as CSSProperties) : undefined} />
+          <i
+            key={`${r}-${c}`}
+            className={`${s.cell} ${lv < 0 ? s.void : s["l" + lv]}`}
+            style={animate ? ({ "--d": (fillByRow ? r * cols + c : c * matrix.length + r) * stagger } as CSSProperties) : undefined}
+          />
         )),
       )}
     </div>
@@ -41,6 +47,6 @@ export function Logo({ size, gap, animate }: { size: string; gap: string; animat
   return <Cells matrix={logoMatrix(logoPattern)} size={size} gap={gap} animate={animate} stagger={28} label="Compiled" />;
 }
 
-export function PixelNumber({ value, size, gap, animate }: { value: number; size: string; gap: string; animate?: boolean }) {
+export function PixelNumber({ value, size, gap, animate }: { value: number | string; size: string; gap: string; animate?: boolean }) {
   return <Cells matrix={pixelMatrix(value)} size={size} gap={gap} animate={animate} stagger={9} label={String(value)} />;
 }

@@ -20,9 +20,10 @@ export interface SlideContext {
   /** Login usado nas rotas (pode ser "demo"). */
   routeLogin: string;
   restart: () => void;
+  sharePersonality: () => void;
 }
 
-const themeClass: Record<SlideTheme, string> = { dark: s.dark, green: s.green, neon: s.neon, deep: s.deep };
+const themeClass: Record<SlideTheme, string> = { dark: s.dark, accent: s.accent, neon: s.neon, deep: s.deep };
 
 export function SlideFrame({ theme, className, children, label }: { theme: SlideTheme; className?: string; children: ReactNode; label: string }) {
   return (

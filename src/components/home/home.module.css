@@ -22,7 +22,14 @@
   letter-spacing: -0.03em;
   text-decoration: none;
 }
+.session a {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .session {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: var(--space-4);
@@ -42,18 +49,19 @@
 .hero {
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: clamp(2rem, 6vw, 6rem);
-  padding: clamp(3rem, 10vh, 7rem) 0;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-areas:
+    "intro preview"
+    "controls preview"
+    "actions preview";
+  align-content: center;
+  column-gap: clamp(2rem, 6vw, 6rem);
+  row-gap: var(--space-6);
+  padding: clamp(2rem, 6vh, 5rem) 0;
 }
-@media (max-width: 760px) {
-  .hero {
-    grid-template-columns: 1fr;
-  }
-  .mark {
-    order: -1;
-  }
+
+.intro {
+  grid-area: intro;
 }
 
 .title {
@@ -63,6 +71,10 @@
   font-weight: 700;
   max-width: 11ch;
 }
+.title span {
+  color: var(--level-4);
+}
+
 .lead {
   margin-top: var(--space-6);
   max-width: 34rem;
@@ -70,25 +82,52 @@
   color: var(--color-text-muted);
 }
 
-.form {
-  margin-top: var(--space-8);
+.shortLead {
+  display: none;
+}
+
+.controls {
+  grid-area: controls;
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: var(--space-4) var(--space-6);
+  max-width: 34rem;
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.user {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.user label,
+.palette legend {
+  display: block;
+  margin-bottom: var(--space-2);
+}
+
+.actions {
+  grid-area: actions;
   max-width: 34rem;
 }
+
 .field {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 6px 6px 6px var(--space-4);
+  padding: 0 var(--space-3);
+  height: 3rem;
   border: 1px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: var(--radius-md);
   background: var(--color-surface);
 }
 .field:focus-within {
-  border-color: var(--level-3);
+  border-color: var(--level-4);
 }
 .at {
   font-family: var(--font-mono);
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
 }
 .input {
   flex: 1;
@@ -101,12 +140,13 @@
   outline: none;
 }
 .input::placeholder {
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
 }
 .submit {
-  flex: none;
+  width: 100%;
+  min-height: 3.25rem;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-md);
   padding: var(--space-3) var(--space-6);
   background: var(--level-4);
   color: var(--color-on-accent);
@@ -122,9 +162,65 @@
   font-size: var(--text-sm);
 }
 
+.year {
+  display: grid;
+  align-self: start;
+  gap: var(--space-2);
+}
+
+.year select {
+  height: 3rem;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font: 500 var(--text-base) var(--font-mono);
+  color: inherit;
+  cursor: pointer;
+}
+
+.palette {
+  min-width: 0;
+  border: 0;
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.swatch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.swatchFace {
+  padding: var(--space-1);
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+}
+
+.swatch input:checked + .swatchFace {
+  border-color: var(--level-4);
+}
+
+.swatch input:focus-visible + .swatchFace {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
 .alt {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: var(--space-2) var(--space-6);
   margin-top: var(--space-6);
@@ -144,9 +240,140 @@
   font-size: var(--text-sm);
 }
 
-.mark {
+.preview {
+  grid-area: preview;
+  container-type: inline-size;
+  align-self: center;
+  --preview-gap: 3px;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.previewMeta {
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+  color: var(--color-text-muted);
+  font: 400 var(--text-xs) var(--font-mono);
+}
+
+.previewMeta span:last-child {
+  color: var(--level-4);
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding-block: var(--space-6);
+  }
+
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "intro" "controls" "preview" "actions";
+    row-gap: var(--space-4);
+    width: 100%;
+    max-width: 34rem;
+    align-self: center;
+    padding: var(--space-8) 0;
+  }
+
+  .title {
+    font-size: clamp(2.875rem, 14vw, 4.5rem);
+  }
+
+  .lead {
+    margin-top: var(--space-4);
+    font-size: var(--text-base);
+    text-wrap: balance;
+  }
+
+  .fullLead {
+    display: none;
+  }
+
+  .shortLead {
+    display: inline;
+  }
+
+  .controls {
+    grid-template-columns: minmax(0, 1fr) 6rem;
+    column-gap: var(--space-3);
+  }
+
+  .user {
+    grid-column: auto;
+  }
+
+  .year:first-child {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .palette {
+    grid-column: 1 / -1;
+  }
+
+  .preview {
+    padding: var(--space-3);
+    --preview-gap: 2px;
+  }
+
+  .alt {
+    margin-top: var(--space-4);
+  }
+}
+
+@media (max-width: 760px) and (max-height: 700px) {
+  .page {
+    padding-block: var(--space-4);
+  }
+
+  .hero {
+    padding: var(--space-4) 0;
+    row-gap: var(--space-3);
+  }
+
+  .title {
+    font-size: var(--text-2xl);
+  }
+
+  .lead {
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+  }
+
+  .controls {
+    row-gap: var(--space-3);
+  }
+
+  .user label,
+  .palette legend {
+    margin-bottom: var(--space-1);
+  }
+
+  .year {
+    gap: var(--space-1);
+  }
+
+  .submit {
+    min-height: 3rem;
+  }
+
+  .preview {
+    padding-block: var(--space-2);
+  }
+
+  .previewMeta {
+    margin-bottom: var(--space-2);
+  }
+}
+
+@media (max-width: 360px) {
+  .controls {
+    grid-template-columns: minmax(0, 1fr) 5.25rem;
+  }
 }
 
 .footer {
@@ -156,5 +383,5 @@
   gap: var(--space-2);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
 }

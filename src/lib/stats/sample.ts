@@ -51,17 +51,26 @@ function sampleDays(year: number, total: number): DayCount[] {
 
 export function sampleActivity(year = 2026): RawActivity {
   const hours = [6, 3, 1, 0, 0, 0, 0, 1, 4, 12, 18, 20, 9, 14, 22, 25, 24, 21, 15, 26, 41, 63, 88, 70];
+  const days = sampleDays(year, 594);
+  const contributionDays = days.map(({ date, count }, i) => ({
+    date, count: count + (i % 11 === 0 ? 1 : 0),
+  }));
   return {
     login: "caiolaurindo",
     name: "Caio Laurindo",
     avatarUrl: null,
     year,
-    days: sampleDays(year, 594),
+    days,
+    contributions: {
+      total: contributionDays.reduce((sum, day) => sum + day.count, 0),
+      restricted: 0,
+      days: contributionDays,
+    },
     hours,
     linesAdded: 48_210,
     linesRemoved: 19_034,
     repos: [
-      { name: "compiled", commits: 190, language: "TypeScript" },
+      { name: "caiolaurindo/compiled", commits: 190, language: "TypeScript", isPublic: true },
       { name: "api-gateway", commits: 96, language: "TypeScript" },
       { name: "design-system", commits: 82, language: "TypeScript" },
       { name: "landing", commits: 63, language: "JavaScript" },

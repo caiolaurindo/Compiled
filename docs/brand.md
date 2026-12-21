@@ -42,6 +42,12 @@ Os 5 níveis do grid de contribuições são a paleta principal.
 
 Regra: em fundo escuro, os números de destaque são `--level-4`. Em fundo verde, todo texto é `--color-on-accent`.
 
+### Paletas da retrospectiva
+
+A página inicial oferece Verde, Rosa, Azul e Laranja. Cada paleta usa o mesmo nível 0 neutro e quatro intensidades de atividade. As cores ficam em `src/lib/brand.ts`, que fornece as variáveis CSS da prévia e dos stories. O verde é a paleta padrão e a cor dos logos oficiais e do favicon.
+
+Os emblemas de personalidade usam os níveis dedicados de `personalityLevels` no story e nos PNGs. Em cada matriz de 15 × 15, `.` deixa a célula vazia. Os níveis 1 e 2 formam as sombras, o 3 dá a cor predominante e o 4 marca os reflexos com um brilho discreto. A luz vem do canto superior esquerdo.
+
 ## Tipografia
 
 - **Space Grotesk** (700): títulos e frases dos slides.
@@ -54,12 +60,12 @@ Cada slide usa uma classe de tema, definida em `src/styles/tokens.css`:
 | Classe | Fundo | Quando usar |
 |---|---|---|
 | `slide-theme-dark` | `#0d1117` | Padrão, números grandes |
-| `slide-theme-green` | `#26a641` | Revelações (dia favorito, linguagem) |
-| `slide-theme-neon` | `#39d353` | O slide mais importante (máximo um) |
-| `slide-theme-deep` | `#0e4429` | Transições, arquétipo |
+| `slide-theme-accent` | Nível 3 da paleta escolhida | Revelações (dia favorito, sequência) |
+| `slide-theme-neon` | Nível 4 da paleta escolhida | O slide mais importante (máximo um) |
+| `slide-theme-deep` | Nível 1 da paleta escolhida | Transições, estatísticas de apoio |
 
 ## Não fazer
 
 - Não usar o Octocat, o logo do GitHub nem o nome "GitHub" na marca.
-- Não criar novos tons de verde fora dos 5 níveis.
+- Usar as cores definidas nos tokens e nas paletas da retrospectiva.
 - Não usar o logo com os quadradinhos distorcidos (sempre quadrados).

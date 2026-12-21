@@ -11,6 +11,21 @@ export interface RepoActivity {
   name: string;
   commits: number;
   language: string | null;
+  isPublic?: boolean;
+}
+
+export interface CommitHighlights {
+  midnightCommits: number;
+  sampledCommits: number;
+  fridayCommits: number;
+  detailedCommits: number;
+  favoriteProject: { name: string; commits: number } | null;
+}
+
+export interface ContributionSummary {
+  total: number;
+  restricted: number;
+  days: DayCount[];
 }
 
 /** Atividade bruta de um ano, como vem da coleta. Tudo o que o cálculo precisa e nada mais. */
@@ -19,6 +34,9 @@ export interface RawActivity {
   name: string | null;
   avatarUrl: string | null;
   year: number;
+  /** Total anual retornado pelo GitHub, incluindo commits sem detalhamento por dia na coleta. */
+  totalCommits?: number;
+  contributions?: ContributionSummary;
   /** Commits por dia (dias sem commit podem faltar). */
   days: DayCount[];
   /** Commits por hora do dia (24 posições), no fuso de quem vê. Amostra dos repositórios principais. */
@@ -47,10 +65,14 @@ export interface LanguageShare {
   percent: number;
 }
 
+export type ArchetypeId = "reviewer" | "cleaner" | "marathoner" | "explorer" | "architect" | "night-owl" | "builder";
+
 export interface Archetype {
+  id: ArchetypeId;
   /** Ex.: "O arquiteto de segunda-feira" */
   title: string;
-  /** Uma frase explicando por quê. */
+  tagline: string;
+  /** A métrica que determinou a personalidade. */
   reason: string;
 }
 
@@ -61,6 +83,8 @@ export interface YearStats {
   year: number;
 
   commits: number;
+  highlights: CommitHighlights;
+  contributions?: { total: number; restricted: number; calendar: CalendarDay[] };
   perDay: number;
   /** Todos os dias do ano, em ordem. */
   calendar: CalendarDay[];

@@ -1,5 +1,4 @@
 import { Cells } from "@/components/ui/Cells";
-import { levels } from "@/lib/brand";
 import { SlideFrame, type SlideProps } from "./Slide";
 import s from "./slides.module.css";
 
@@ -18,7 +17,7 @@ export function LanguagesSlide({ stats }: SlideProps) {
       <ul className={s.legend} style={{ marginTop: "7cqw" }}>
         {stats.languages.map((l, i) => (
           <li key={l.name}>
-            <i style={{ background: levels[4 - i] }} />
+            <i style={{ background: `var(--cell-${4 - i}, var(--level-${4 - i}))` }} />
             {l.name}
             <span className={s.pct}>{l.percent}%</span>
           </li>

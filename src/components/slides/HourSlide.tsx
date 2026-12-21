@@ -8,7 +8,7 @@ export function HourSlide({ stats }: SlideProps) {
   const nick = hourNickname(hour);
   return (
     <SlideFrame theme="dark" label={`Horário de pico: ${hour}h`}>
-      <p className={s.lead}>Seu horário de pico</p>
+      <p className={s.lead}>Seu horário de pico na amostra</p>
       <div className={s.huge} style={{ marginTop: "6cqw" }}>
         {hour}h
       </div>

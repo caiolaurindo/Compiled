@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { graphql, VIEWER_QUERY } from "@/lib/github";
 import { SESSION_COOKIE, STATE_COOKIE, sealSession, sessionCookieOptions } from "@/lib/session";
+import { parsePalette } from "@/lib/brand";
+import { parseYear, retrospectivePath } from "@/lib/retrospective";
 import { siteUrl } from "@/lib/site";
 
 function fail(reason: string) {
@@ -10,7 +12,7 @@ function fail(reason: string) {
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
   const state = request.nextUrl.searchParams.get("state");
-  const expected = request.cookies.get(STATE_COOKIE)?.value;
+  const [expected, year, palette] = request.cookies.get(STATE_COOKIE)?.value.split(":") ?? [];
   if (!code || !state || state !== expected) return fail("login");
 
   const tokenRes = await fetch("https://github.com/login/oauth/access_token", {
@@ -28,7 +30,8 @@ export async function GET(request: NextRequest) {
   if (!body.access_token) return fail("login");
 
   const { viewer } = await graphql<{ viewer: { login: string } }>(body.access_token, VIEWER_QUERY, {});
-  const res = NextResponse.redirect(`${siteUrl()}/${viewer.login}`);
+  const path = retrospectivePath(viewer.login, { year: parseYear(year), palette: parsePalette(palette) });
+  const res = NextResponse.redirect(siteUrl() + path);
   res.cookies.set(SESSION_COOKIE, await sealSession({ token: body.access_token, login: viewer.login }), sessionCookieOptions);
   res.cookies.delete(STATE_COOKIE);
   return res;

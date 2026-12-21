@@ -30,7 +30,7 @@ export function ShippedSlide({ stats }: SlideProps) {
               +{compact(stats.linesAdded)}
               {stats.linesRemoved > 0 && <s> −{compact(stats.linesRemoved)}</s>}
             </b>
-            <span>linhas escritas e apagadas</span>
+            <span>linhas escritas e apagadas na amostra</span>
           </li>
         )}
         {stats.repos > 0 && (

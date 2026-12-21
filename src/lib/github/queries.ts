@@ -1,24 +1,43 @@
-/** Perfil, commits por repositório (com dias), reviews e PRs merged. */
+const CONTRIBUTION_CALENDAR = /* GraphQL */ `
+  restrictedContributionsCount
+  contributionCalendar {
+    totalContributions
+    weeks { contributionDays { date contributionCount } }
+  }
+`;
+
+export const CONTRIBUTION_CALENDAR_QUERY = /* GraphQL */ `
+  query Calendar($login: String!, $from: DateTime!, $to: DateTime!) {
+    user(login: $login) {
+      contributionsCollection(from: $from, to: $to) {
+        ${CONTRIBUTION_CALENDAR}
+      }
+    }
+  }
+`;
+
+/** Perfil, calendário de contribuições, commits por repositório, reviews e PRs merged. */
 export const YEAR_QUERY = /* GraphQL */ `
-  query Year($login: String!, $from: DateTime!, $to: DateTime!, $prQuery: String!, $after: String) {
+  query Year($login: String!, $from: DateTime!, $to: DateTime!, $prQuery: String!) {
     user(login: $login) {
       id
       login
       name
       avatarUrl(size: 256)
       contributionsCollection(from: $from, to: $to) {
+        ${CONTRIBUTION_CALENDAR}
         totalCommitContributions
         totalPullRequestReviewContributions
         commitContributionsByRepository(maxRepositories: 100) {
           repository {
             name
             nameWithOwner
+            visibility
             owner { login }
             primaryLanguage { name }
           }
-          contributions(first: 100, after: $after) {
-            totalCount
-            pageInfo { hasNextPage endCursor }
+          contributions(first: 100) {
+            pageInfo { hasNextPage }
             nodes { occurredAt commitCount }
           }
         }
@@ -26,6 +45,19 @@ export const YEAR_QUERY = /* GraphQL */ `
     }
     prs: search(query: $prQuery, type: ISSUE, first: 0) {
       issueCount
+    }
+  }
+`;
+
+export const REPOSITORY_DAYS_QUERY = /* GraphQL */ `
+  query RepositoryDays($login: String!, $from: DateTime!, $to: DateTime!) {
+    user(login: $login) {
+      contributionsCollection(from: $from, to: $to) {
+        commitContributionsByRepository(maxRepositories: 100) {
+          repository { nameWithOwner }
+          contributions(first: 100) { nodes { occurredAt commitCount } }
+        }
+      }
     }
   }
 `;
@@ -53,26 +85,53 @@ export const VIEWER_QUERY = /* GraphQL */ `
   query Viewer { viewer { login } }
 `;
 
+export interface ContributionCalendarFields {
+  restrictedContributionsCount: number;
+  contributionCalendar: {
+    totalContributions: number;
+    weeks: { contributionDays: { date: string; contributionCount: number }[] }[];
+  };
+}
+
+export interface ContributionCalendarResult {
+  user: { contributionsCollection: ContributionCalendarFields } | null;
+}
+
 export interface YearQueryResult {
   user: {
     id: string;
     login: string;
     name: string | null;
     avatarUrl: string;
-    contributionsCollection: {
+    contributionsCollection: ContributionCalendarFields & {
       totalCommitContributions: number;
       totalPullRequestReviewContributions: number;
       commitContributionsByRepository: {
-        repository: { name: string; nameWithOwner: string; owner: { login: string }; primaryLanguage: { name: string } | null };
+        repository: { name: string; nameWithOwner: string; visibility: "PUBLIC" | "PRIVATE" | "INTERNAL"; owner: { login: string }; primaryLanguage: { name: string } | null };
         contributions: {
-          totalCount: number;
-          pageInfo: { hasNextPage: boolean; endCursor: string | null };
-          nodes: { occurredAt: string; commitCount: number }[];
+          pageInfo: { hasNextPage: boolean };
+          nodes: RepositoryDay[];
         };
       }[];
     };
   } | null;
   prs: { issueCount: number };
+}
+
+interface RepositoryDay {
+  occurredAt: string;
+  commitCount: number;
+}
+
+export interface RepositoryDaysResult {
+  user: {
+    contributionsCollection: {
+      commitContributionsByRepository: {
+        repository: { nameWithOwner: string };
+        contributions: { nodes: RepositoryDay[] };
+      }[];
+    };
+  } | null;
 }
 
 export interface HistoryQueryResult {
