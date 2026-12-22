@@ -41,7 +41,7 @@ Os temas disponíveis são `green`, `pink`, `blue` e `orange`. O verde é o padr
 
 As imagens de prévia das redes sociais usam `scope=public` e são geradas sem usar a sessão. Ao baixar ou compartilhar o arquivo do seu próprio perfil após entrar com o GitHub, o card usa `scope=self`, exige a sessão do titular e pode incluir atividade privada. O link da retrospectiva preserva ano, tema e fuso, e cada visita recebe os dados disponíveis para aquela sessão.
 
-As rotas de estatísticas e de imagem têm limites por instância. Na Vercel também há limite por cliente com base no cabeçalho de IP da plataforma. Consultas novas ao GitHub têm um limite separado. Respostas `429` incluem `Retry-After`. Em uma implantação com várias instâncias, esses limites se aplicam individualmente a cada uma.
+As rotas de estatísticas, imagem e autenticação têm limites por instância. Na Vercel também há limite por cliente com base no cabeçalho de IP da plataforma. Coletas novas têm um orçamento separado, e o servidor limita as consultas simultâneas ao GitHub. Quando a API sinaliza que o limite foi atingido, novas consultas com o mesmo token aguardam o prazo indicado. Respostas `429` das rotas incluem `Retry-After`. Em uma implantação com várias instâncias, cada instância aplica seus próprios limites.
 
 ### Vídeo dos stories
 

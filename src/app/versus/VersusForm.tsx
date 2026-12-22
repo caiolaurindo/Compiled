@@ -1,3 +1,7 @@
+"use client";
+
+import { useTransition, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { defaultPalette, type PaletteId } from "@/lib/brand";
 import { currentYear, FIRST_YEAR } from "@/lib/retrospective";
 import s from "./versus.module.css";
@@ -10,8 +14,21 @@ export function VersusForm({ a = "", b = "", year, timeZone, palette = defaultPa
   palette?: PaletteId;
 }) {
   const latest = currentYear();
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    const query = new URLSearchParams();
+    for (const [key, value] of new FormData(event.currentTarget)) {
+      if (typeof value === "string") query.set(key, value);
+    }
+    startTransition(() => router.push(`/versus?${query}`));
+  }
+
   return (
-    <form className={s.form} action="/versus" method="get">
+    <form className={s.form} action="/versus" method="get" onSubmit={submit}>
       <label>
         Primeiro perfil
         <input name="a" defaultValue={a} placeholder="@usuario" required maxLength={40} autoCapitalize="none" spellCheck={false} />
@@ -30,7 +47,7 @@ export function VersusForm({ a = "", b = "", year, timeZone, palette = defaultPa
       </label>
       {timeZone && <input type="hidden" name="tz" value={timeZone} />}
       {palette !== defaultPalette && <input type="hidden" name="theme" value={palette} />}
-      <button type="submit">Comparar</button>
+      <button type="submit" disabled={pending}>{pending ? "Carregando…" : "Comparar"}</button>
     </form>
   );
 }

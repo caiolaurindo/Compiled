@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
-import { Cells } from "@/components/ui/Cells";
+import { Cells, PixelNumber } from "@/components/ui/Cells";
 import { personalityMatrix } from "@/lib/cells/personalities";
-import { SlideFrame, type SlideProps } from "./Slide";
+import { SlideFrame, type SlideContext, type SlideProps } from "./Slide";
 import { Sunburst } from "./Backdrops";
 import s from "./slides.module.css";
 
@@ -13,8 +13,32 @@ const confetti = [
   [25, 69, 125], [49, 57, -110], [66, 38, 150], [77, 12, -100],
 ];
 
-export function ArchetypeSlide({ stats, onShare }: SlideProps & { onShare: () => void }) {
+interface Props extends SlideProps {
+  onShare: () => void;
+  countdown?: SlideContext["countdown"];
+}
+
+export function ArchetypeSlide({ stats, onShare, countdown }: Props) {
   const { id, title, tagline, reason } = stats.archetype;
+
+  if (countdown) {
+    return (
+      <SlideFrame theme="neon" className={`${s.arch} ${s.archCountdown}`} label="Revelação da personalidade" texture>
+        <h2 className={s.archLabel}>Seu arquétipo em…</h2>
+        <div
+          key={countdown.seconds}
+          className={s.archCountdownDigit}
+          style={{ animationPlayState: countdown.paused ? "paused" : "running" }}
+          role="timer"
+          aria-label={`${countdown.seconds} s para a revelação`}
+        >
+          <div aria-hidden="true">
+            <PixelNumber value={countdown.seconds} size="min(7cqw, 4cqh)" gap="1cqw" />
+          </div>
+        </div>
+      </SlideFrame>
+    );
+  }
 
   return (
     <SlideFrame theme="neon" className={s.arch} label="Sua personalidade" backdrop={<Sunburst />} texture>

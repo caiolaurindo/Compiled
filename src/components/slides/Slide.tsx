@@ -17,6 +17,8 @@ export interface SlideDef {
   render: (stats: YearStats, ctx: SlideContext) => ReactNode;
   /** Duração em ms antes de avançar sozinho; null = não avança. */
   duration?: number | null;
+  /** Segundos de contagem no player antes de exibir o conteúdo. */
+  countdownSeconds?: number;
 }
 
 export interface SlideContext {
@@ -24,6 +26,7 @@ export interface SlideContext {
   routeLogin: string;
   restart: () => void;
   sharePersonality: () => void;
+  countdown?: { seconds: number; paused: boolean };
 }
 
 const themeClass: Record<SlideTheme, string> = { dark: s.dark, accent: s.accent, neon: s.neon, deep: s.deep };

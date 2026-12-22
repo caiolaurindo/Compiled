@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { headers } from "next/headers";
 import type { YearStats } from "@/types/stats";
 import { collectActivity, collectContributionCalendar, GitHubError } from "@/lib/github";
 import { isValidLogin } from "@/lib/github/login";
@@ -52,10 +53,11 @@ export async function getStatsView(login: string, year: number, timeZone = DEFAU
 
   const identity = own ? `self:${createHash("sha256").update(token).digest("hex")}` : "public";
   const key = `${identity}:${login.toLowerCase()}:${year}:${timeZone}`;
+  const requestHeaders = process.env.VERCEL === "1" ? await headers() : undefined;
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < TTL) return { stats: await hit.value, personal: Boolean(own) };
 
-  enforceRateLimit("collection");
+  enforceRateLimit("collection", requestHeaders);
   const publicCalendar = own && publicToken && publicToken !== token
     ? collectContributionCalendar(publicToken, login, year).catch(() => undefined)
     : undefined;

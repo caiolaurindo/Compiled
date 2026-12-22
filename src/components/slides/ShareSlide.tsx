@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { palettes, type PaletteId } from "@/lib/brand";
 import { CARD_SIZE, cardFilename, cardLabels, cardPath, readPng, type CardFormat, type CardScope, type CardVariant } from "@/lib/card";
 import { ShareCard } from "@/components/share/ShareCard";
@@ -23,14 +23,37 @@ export function ShareSlide({ stats, ctx, url, shareUrl, palette, timeZone, perso
   const box = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
   const [status, setStatus] = useState<string | null>(null);
+  const [downloadFormat, setDownloadFormat] = useState<CardFormat | null>(null);
+  const downloading = useRef(false);
+  const files = useRef(new Map<string, Promise<Blob>>());
+  const retryAt = useRef(0);
   const prepared = useRef<{ path: string; file: File } | null>(null);
   const scope: CardScope = personal ? "self" : "public";
-  const image = (format: CardFormat, download = false) =>
-    cardPath(ctx.routeLogin, { format, year: stats.year, palette, timeZone, scope, download, variant });
+  const image = (format: CardFormat) =>
+    cardPath(ctx.routeLogin, { format, year: stats.year, palette, timeZone, scope, variant });
   const storyPath = image("story");
   const filename = cardFilename(ctx.routeLogin, stats.year, "story", variant);
   const publicLink = new URL(shareUrl);
   if (variant !== "retrospective") publicLink.searchParams.set("card", variant);
+
+  const getFile = useCallback((path: string) => {
+    const existing = files.current.get(path);
+    if (existing) return existing;
+    if (Date.now() < retryAt.current) return Promise.reject(new Error("Limite de cards atingido."));
+
+    const request = fetch(path).then(response => {
+      if (response.status === 429) {
+        const seconds = Number(response.headers.get("Retry-After"));
+        retryAt.current = Math.max(retryAt.current, Date.now() + (seconds > 0 && Number.isFinite(seconds) ? seconds : 60) * 1000);
+      }
+      return readPng(response);
+    }).catch(error => {
+      files.current.delete(path);
+      throw error;
+    });
+    files.current.set(path, request);
+    return request;
+  }, []);
 
   useEffect(() => {
     const el = box.current;
@@ -44,15 +67,42 @@ export function ShareSlide({ stats, ctx, url, shareUrl, palette, timeZone, perso
   useEffect(() => {
     // Prepara o arquivo antes do clique para preservar o gesto exigido pelo compartilhamento nativo.
     if (!navigator.share || !navigator.canShare?.({ files: [new File([], filename, { type: "image/png" })] })) return;
-    const controller = new AbortController();
-    fetch(storyPath, { signal: controller.signal })
-      .then(readPng)
-      .then(blob => {
-        if (!controller.signal.aborted) prepared.current = { path: storyPath, file: new File([blob], filename, { type: "image/png" }) };
-      })
-      .catch(() => { /* O link continua disponível se a imagem não puder ser carregada. */ });
-    return () => controller.abort();
-  }, [storyPath, filename]);
+    let active = true;
+    const timer = window.setTimeout(() => {
+      getFile(storyPath).then(blob => {
+        if (active) prepared.current = { path: storyPath, file: new File([blob], filename, { type: "image/png" }) };
+      }).catch(() => { /* O link continua disponível se a imagem não puder ser carregada. */ });
+    }, 350);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [storyPath, filename, getFile]);
+
+  async function download(format: CardFormat) {
+    if (downloading.current) return;
+    downloading.current = true;
+    setDownloadFormat(format);
+    setStatus(null);
+    try {
+      const blob = await getFile(image(format));
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = cardFilename(ctx.routeLogin, stats.year, format, variant);
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+    } catch {
+      setStatus(Date.now() < retryAt.current
+        ? "Muitas solicitações de card. Aguarde um pouco e tente novamente."
+        : "Não deu para baixar a imagem. Tente novamente.");
+    } finally {
+      downloading.current = false;
+      setDownloadFormat(null);
+    }
+  }
 
   async function copyLink() {
     try {
@@ -118,12 +168,12 @@ export function ShareSlide({ stats, ctx, url, shareUrl, palette, timeZone, perso
         <button type="button" className={`${s.button} ${s.primary} ${s.wide}`} onClick={share}>
           Compartilhar
         </button>
-        <a className={s.button} href={image("story", true)} download>
-          Baixar stories
-        </a>
-        <a className={s.button} href={image("landscape", true)} download>
-          Baixar paisagem
-        </a>
+        <button type="button" className={s.button} disabled={downloadFormat !== null} onClick={() => download("story")}>
+          {downloadFormat === "story" ? "Baixando…" : "Baixar stories"}
+        </button>
+        <button type="button" className={s.button} disabled={downloadFormat !== null} onClick={() => download("landscape")}>
+          {downloadFormat === "landscape" ? "Baixando…" : "Baixar paisagem"}
+        </button>
         <button type="button" className={`${s.button} ${s.ghost}`} onClick={copyLink}>
           Copiar link
         </button>
