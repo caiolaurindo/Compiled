@@ -32,6 +32,9 @@ type Phase =
 class ExportError extends Error {}
 class Aborted extends Error {}
 
+/** Nos fundos em laço, captura um quadro novo do fundo a cada LOOP_EVERY quadros do vídeo. */
+const LOOP_EVERY = 1;
+
 /** O navegador suporta gerar o vídeo (WebCodecs e decodificação da trilha). */
 export const canRenderVideo = () => typeof VideoEncoder !== "undefined" && typeof OfflineAudioContext !== "undefined";
 
@@ -48,6 +51,17 @@ function freezeClone(node: Node) {
   node.style.setProperty("animation", "none");
   node.style.setProperty("transition", "none");
   if (node.tagName === "BUTTON") node.style.setProperty("visibility", "hidden");
+}
+
+/**
+ * Camada do conteúdo: sem o fundo animado e sem a cor de fundo, para ser desenhada por cima
+ * da camada do fundo. Assim o conteúdo, que para depois de entrar, é capturado uma vez só.
+ */
+function freezeContent(node: Node) {
+  freezeClone(node);
+  if (!(node instanceof HTMLElement)) return;
+  if (node.hasAttribute("data-backdrop")) node.style.setProperty("display", "none");
+  if (node.hasAttribute("data-slide-frame") || node.classList.contains(player.stage)) node.style.setProperty("background", "transparent");
 }
 
 function drawBars(draw: CanvasRenderingContext2D, bars: BarRect[], current: number, progress: number, color: string) {
@@ -87,7 +101,7 @@ async function loadSoundtrack(seconds: number): Promise<AudioBuffer> {
 
 function animationEnd(animation: Animation): number {
   const end = Number(animation.effect?.getComputedTiming().endTime ?? 0);
-  return Number.isFinite(end) ? end : 0;
+  return Number.isNaN(end) ? 0 : end;
 }
 
 /** Gera o vídeo de uma tela dos stories no navegador e oferece compartilhar ou baixar. */
@@ -110,6 +124,7 @@ export function SlideVideo({ stats, slide, palette, routeLogin, onClose }: Props
     const abort = new AbortController();
     const check = () => { if (abort.signal.aborted) throw new Aborted(); };
     let capture: CaptureContext | null = null;
+    let backdropCapture: CaptureContext | null = null;
     let output: Output | null = null;
     let destroyCapture: ((context: CaptureContext) => void) | null = null;
 
@@ -162,30 +177,43 @@ export function SlideVideo({ stats, slide, palette, routeLogin, onClose }: Props
         await nextFrame();
         check();
 
-        capture ??= await shot.createContext(stage, {
-          scale: VIDEO_SCALE,
-          width: VIDEO_STAGE.width,
-          height: VIDEO_STAGE.height,
-          onCloneEachNode: freezeClone,
-        });
+        const layer = { scale: VIDEO_SCALE, width: VIDEO_STAGE.width, height: VIDEO_STAGE.height };
+        const backdrop = stage.querySelector<HTMLElement>("[data-backdrop]");
+        const frameElement = stage.querySelector("[data-slide-frame]");
+        const background = getComputedStyle(frameElement ?? stage).backgroundColor;
+        backdropCapture ??= backdrop ? await shot.createContext(backdrop, { ...layer, onCloneEachNode: freezeClone }) : null;
+        capture ??= await shot.createContext(stage, { ...layer, onCloneEachNode: backdropCapture ? freezeContent : freezeClone });
         check();
 
         const animations = stage.getAnimations({ subtree: true });
         animations.forEach(animation => animation.pause());
-        // Depois que tudo termina de animar, a tela fica parada: reaproveita o último quadro.
-        const animatedUntil = Math.max(COUNTER_DURATION, ...animations.map(animationEnd)) + frameMs;
+        // Depois que tudo termina de entrar, a tela fica parada: reaproveita o último quadro.
+        // Se o fundo tem laços infinitos, eles seguem até o fim, capturados a cada LOOP_EVERY
+        // quadros: o movimento deles é lento e capturar cada quadro deixaria o vídeo demorado.
+        const ends = animations.map(animationEnd);
+        const animatedUntil = Math.max(COUNTER_DURATION, ...ends.filter(Number.isFinite)) + frameMs;
+        const looping = ends.some(end => !Number.isFinite(end));
         const color = getComputedStyle(stage).color;
         let frame: HTMLCanvasElement | null = null;
+        let backdropFrame: HTMLCanvasElement | null = null;
 
         for (let f = 0; f < segment.frames; f++) {
           const t = f * frameMs;
-          if (!frame || t <= animatedUntil) {
+          const entering = !frame || t <= animatedUntil;
+          const loopFrame = looping && f % LOOP_EVERY === 0;
+          if (entering || loopFrame) {
             for (const animation of animations) animation.currentTime = t;
             flushSync(() => setClock(t));
-            frame = await shot.domToCanvas(capture);
+            if (entering || !backdropCapture) frame = await shot.domToCanvas(capture);
+            if (backdropCapture) backdropFrame = await shot.domToCanvas(backdropCapture);
             check();
           }
-          draw.drawImage(frame, 0, 0, width, height);
+          if (backdropFrame) {
+            draw.fillStyle = background;
+            draw.fillRect(0, 0, width, height);
+            draw.drawImage(backdropFrame, 0, 0, width, height);
+          }
+          draw.drawImage(frame!, 0, 0, width, height);
           drawBars(draw, bars, index, f / segment.frames, color);
           await video.add(done / VIDEO_FPS, 1 / VIDEO_FPS);
           check();
@@ -216,6 +244,7 @@ export function SlideVideo({ stats, slide, palette, routeLogin, onClose }: Props
       .finally(async () => {
         if (output && output.state !== "finalized" && output.state !== "canceled") await output.cancel().catch(() => {});
         if (capture && destroyCapture) destroyCapture(capture);
+        if (backdropCapture && destroyCapture) destroyCapture(backdropCapture);
         if (!abort.signal.aborted) setStageSlide(null);
       });
 
