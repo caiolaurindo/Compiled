@@ -69,7 +69,6 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCar
   }, [storySlides.length]);
 
   const restart = useCallback(() => {
-    if (audioRef.current?.readyState) audioRef.current.currentTime = 0;
     setCardVariant("retrospective");
     setIndex(0);
     setProgress(0);
@@ -120,25 +119,27 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCar
 
   function toggleAudio() {
     setAudioFailed(false);
-    if (audioBlocked && !paused) {
+    if (audioBlocked) {
       playAudio();
       return;
     }
     if (audioEnabled) audioRef.current?.pause();
-    else if (!paused && !sharing) playAudio();
+    else if (!hidden) playAudio();
     setAudioEnabled(!audioEnabled);
   }
 
   const togglePause = useCallback(() => {
-    if (userPaused && audioEnabled && !hidden && !holding && !sharing) playAudio();
-    if (!userPaused) audioRef.current?.pause();
+    // Pausar o story não para a trilha: ela segue em loop até a pessoa desligar o som.
+    if (userPaused && audioEnabled && !hidden) playAudio();
     setManualPause(!userPaused);
-  }, [userPaused, audioEnabled, hidden, holding, sharing, playAudio]);
+  }, [userPaused, audioEnabled, hidden, playAudio]);
 
+  // A trilha toca em loop o story inteiro, inclusive na tela final. Só para quando a pessoa
+  // desliga o som ou sai da aba (e volta sozinha quando ela retorna).
   useEffect(() => {
-    if (!audioEnabled || paused || sharing || (manualPause === null && prefersReducedMotion())) audioRef.current?.pause();
+    if (!audioEnabled || hidden || (manualPause === null && prefersReducedMotion())) audioRef.current?.pause();
     else if (!audioBlocked) playAudio();
-  }, [audioEnabled, audioBlocked, paused, sharing, manualPause, playAudio]);
+  }, [audioEnabled, audioBlocked, hidden, manualPause, playAudio]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -171,7 +172,7 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCar
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (videoSlide) return;
-      if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && audioEnabled && audioBlocked && !paused && !sharing) playAudio();
+      if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && audioEnabled && audioBlocked) playAudio();
       if (e.key === "ArrowRight") go(1);
       else if (e.key === "ArrowLeft") go(-1);
       else if (e.key === " " && !e.repeat && duration !== null && !(e.target instanceof Element && e.target.closest("button, a, input, select, textarea, [contenteditable]"))) {
@@ -186,7 +187,7 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCar
     window.addEventListener("keydown", onKey);
     document.addEventListener("visibilitychange", onVis);
     return () => { window.removeEventListener("keydown", onKey); document.removeEventListener("visibilitychange", onVis); };
-  }, [go, duration, togglePause, audioEnabled, audioBlocked, paused, sharing, playAudio, videoSlide]);
+  }, [go, duration, togglePause, audioEnabled, audioBlocked, playAudio, videoSlide]);
 
   // Segurar pausa; soltar retoma. Um toque rápido navega.
   useEffect(() => () => { if (holdTimer.current !== null) clearTimeout(holdTimer.current); }, []);
@@ -206,7 +207,7 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCar
   };
   const onNavClick = (event: MouseEvent, delta: number) => {
     if (!held.current || event.detail === 0) {
-      if (audioEnabled && audioBlocked && !paused) playAudio();
+      if (audioEnabled && audioBlocked) playAudio();
       go(delta);
     }
     held.current = false;
@@ -265,20 +266,18 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCar
                   </svg>
                 </button>
               )}
-              {!sharing && (
-                <button type="button" className={s.control} onClick={toggleAudio} aria-label="Trilha sonora" aria-pressed={soundOn} title={soundAction}>
-                  <svg className={s.controlIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    {soundOn ? (
-                      <>
-                        <path d="M3 9h4l5-4v14l-5-4H3z" />
-                        <path d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" />
-                      </>
-                    ) : (
-                      <path d="m3 3 18 18M9.5 7 12 5v4.5m0 5.5v4l-5-4H3V9h3" />
-                    )}
-                  </svg>
-                </button>
-              )}
+              <button type="button" className={s.control} onClick={toggleAudio} aria-label="Trilha sonora" aria-pressed={soundOn} title={soundAction}>
+                <svg className={s.controlIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  {soundOn ? (
+                    <>
+                      <path d="M3 9h4l5-4v14l-5-4H3z" />
+                      <path d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" />
+                    </>
+                  ) : (
+                    <path d="m3 3 18 18M9.5 7 12 5v4.5m0 5.5v4l-5-4H3V9h3" />
+                  )}
+                </svg>
+              </button>
               {!sharing && videoSupported && (
                 <button
                   ref={videoButton}
