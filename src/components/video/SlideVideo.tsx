@@ -32,8 +32,8 @@ type Phase =
 class ExportError extends Error {}
 class Aborted extends Error {}
 
-/** Nos fundos em laço, captura um quadro novo do fundo a cada LOOP_EVERY quadros do vídeo. */
-const LOOP_EVERY = 1;
+/** Após a entrada do fundo, reaproveita cada captura por dois quadros do MP4. */
+const BACKDROP_FRAME_STEP = 2;
 
 /** O navegador suporta gerar o vídeo (WebCodecs e decodificação da trilha). */
 export const canRenderVideo = () => typeof VideoEncoder !== "undefined" && typeof OfflineAudioContext !== "undefined";
@@ -99,9 +99,12 @@ async function loadSoundtrack(seconds: number): Promise<AudioBuffer> {
   return out;
 }
 
-function animationEnd(animation: Animation): number {
-  const end = Number(animation.effect?.getComputedTiming().endTime ?? 0);
-  return Number.isNaN(end) ? 0 : end;
+function animationTiming(animations: Animation[]) {
+  const ends = animations.map(animation => Number(animation.effect?.getComputedTiming().endTime ?? 0));
+  return {
+    end: Math.max(0, ...ends.filter(Number.isFinite)),
+    loops: ends.includes(Infinity),
+  };
 }
 
 /** Gera o vídeo de uma tela dos stories no navegador e oferece compartilhar ou baixar. */
@@ -187,25 +190,32 @@ export function SlideVideo({ stats, slide, palette, routeLogin, onClose }: Props
 
         const animations = stage.getAnimations({ subtree: true });
         animations.forEach(animation => animation.pause());
-        // Depois que tudo termina de entrar, a tela fica parada: reaproveita o último quadro.
-        // Se o fundo tem laços infinitos, eles seguem até o fim, capturados a cada LOOP_EVERY
-        // quadros: o movimento deles é lento e capturar cada quadro deixaria o vídeo demorado.
-        const ends = animations.map(animationEnd);
-        const animatedUntil = Math.max(COUNTER_DURATION, ...ends.filter(Number.isFinite)) + frameMs;
-        const looping = ends.some(end => !Number.isFinite(end));
+        const backdropAnimations = new Set(backdropCapture && backdrop ? backdrop.getAnimations({ subtree: true }) : []);
+        const backdropTiming = animationTiming([...backdropAnimations]);
+        const contentTiming = animationTiming(animations.filter(animation => !backdropAnimations.has(animation)));
+        const contentEnd = Math.max(contentTiming.end, slide.id === "commits" ? COUNTER_DURATION : 0);
         const color = getComputedStyle(stage).color;
         let frame: HTMLCanvasElement | null = null;
         let backdropFrame: HTMLCanvasElement | null = null;
 
         for (let f = 0; f < segment.frames; f++) {
           const t = f * frameMs;
-          const entering = !frame || t <= animatedUntil;
-          const loopFrame = looping && f % LOOP_EVERY === 0;
-          if (entering || loopFrame) {
+          const previousTime = (f - 1) * frameMs;
+          const updateContent = !frame || previousTime < contentEnd || contentTiming.loops;
+          const updateBackdrop = backdropCapture !== null && (
+            !backdropFrame || previousTime < backdropTiming.end ||
+            (backdropTiming.loops && f % BACKDROP_FRAME_STEP === 0)
+          );
+          if (updateContent || updateBackdrop) {
             for (const animation of animations) animation.currentTime = t;
+          }
+          if (updateContent) {
             flushSync(() => setClock(t));
-            if (entering || !backdropCapture) frame = await shot.domToCanvas(capture);
-            if (backdropCapture) backdropFrame = await shot.domToCanvas(backdropCapture);
+            frame = await shot.domToCanvas(capture);
+            check();
+          }
+          if (updateBackdrop && backdropCapture) {
+            backdropFrame = await shot.domToCanvas(backdropCapture);
             check();
           }
           if (backdropFrame) {
