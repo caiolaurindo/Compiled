@@ -113,20 +113,21 @@ export function ShareSlide({ stats, ctx, url, shareUrl, palette, timeZone, perso
         </div>
       </div>
       {personal && <p className={s.small}>Seu card pode incluir atividade privada. O link usa apenas dados públicos.</p>}
+      {/* Hierarquia: compartilhar em destaque, os downloads lado a lado e as ações secundárias por último. */}
       <div className={s.actions}>
-        <button type="button" className={`${s.button} ${s.primary}`} onClick={share}>
+        <button type="button" className={`${s.button} ${s.primary} ${s.wide}`} onClick={share}>
           Compartilhar
         </button>
-        <button type="button" className={s.button} onClick={copyLink}>
-          Copiar link
-        </button>
         <a className={s.button} href={image("story", true)} download>
-          Baixar para stories
+          Baixar stories
         </a>
         <a className={s.button} href={image("landscape", true)} download>
           Baixar paisagem
         </a>
-        <button type="button" className={s.button} onClick={ctx.restart}>
+        <button type="button" className={`${s.button} ${s.ghost}`} onClick={copyLink}>
+          Copiar link
+        </button>
+        <button type="button" className={`${s.button} ${s.ghost}`} onClick={ctx.restart}>
           Ver de novo
         </button>
       </div>

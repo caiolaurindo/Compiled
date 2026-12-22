@@ -435,13 +435,33 @@
   transform-origin: center top;
 }
 .actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 2.4cqw;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.2cqw;
   width: 100%;
   position: relative;
   z-index: 2;
+}
+.actions .button {
+  min-height: max(44px, 11cqw);
+  padding: 0 2cqw;
+  white-space: nowrap;
+}
+.wide {
+  grid-column: 1 / -1;
+}
+/* Ações secundárias: sem caixa, só o texto, para não competir com compartilhar e baixar. */
+.actions .ghost {
+  min-height: 44px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--slide-muted);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+.actions .ghost:hover {
+  border-color: transparent;
+  color: var(--slide-text);
 }
 .button {
   display: inline-flex;

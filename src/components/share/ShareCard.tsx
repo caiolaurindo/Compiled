@@ -161,9 +161,10 @@ function Legend({ stats, font, cell, gap, short, levels }: { stats: YearStats; f
 
 function Footer({ url, height, padX, urlSize, ctaSize, palette }: { url: string; height: number; padX: number; urlSize: number; ctaSize: number; palette: CardPalette }) {
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height, padding: `0 ${padX}px`, background: palette.levels[4], color: palette.onAccent, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-      <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: urlSize }}>{url}</span>
-      <span style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: ctaSize, letterSpacing: "-0.02em" }}>gere o seu →</span>
+    // Chamada e endereço empilhados à esquerda: lê-se "Gere o seu em" e logo abaixo onde.
+    <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height, padding: `0 ${padX}px`, background: palette.levels[4], color: palette.onAccent, display: "flex", flexDirection: "column", alignItems: "flex-start", justifyContent: "center", gap: Math.round(urlSize * 0.3) }}>
+      <span style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: ctaSize, lineHeight: 1, letterSpacing: "-0.02em" }}>Gere o seu em</span>
+      <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: urlSize, lineHeight: 1 }}>{url}</span>
     </div>
   );
 }
