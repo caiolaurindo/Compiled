@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties, type FormEvent } from "react";
+import { useState, useTransition, type CSSProperties, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Cells } from "@/components/ui/Cells";
@@ -77,6 +77,7 @@ function previewHandle(value: string, fallback: string): string {
 
 export function UserForm({ currentYear, firstYear, sessionLogin, canLogin, loginError, initialMode, sample }: Props) {
   const router = useRouter();
+  const [pending, startTransition] = useTransition();
   const [mode, setMode] = useState<HomeMode>(initialMode);
   const [value, setValue] = useState("");
   const [first, setFirst] = useState(sessionLogin ?? "");
@@ -101,6 +102,7 @@ export function UserForm({ currentYear, firstYear, sessionLogin, canLogin, login
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (pending) return;
 
     if (versus) {
       const a = normalizeLogin(first);
@@ -109,14 +111,14 @@ export function UserForm({ currentYear, firstYear, sessionLogin, canLogin, login
       if (!isValidLogin(b)) return fail("versus-b", "Digite um nome de usuário válido no segundo perfil.");
       if (a.toLowerCase() === b.toLowerCase()) return fail("versus-b", "Escolha dois perfis diferentes para comparar.");
       rememberTimeZone();
-      router.push(versusPath(a.toLowerCase(), b.toLowerCase(), year, undefined, palette));
+      startTransition(() => router.push(versusPath(a.toLowerCase(), b.toLowerCase(), year, undefined, palette)));
       return;
     }
 
     const login = sessionLogin ?? normalizeLogin(value);
     if (!isValidLogin(login)) return fail("login", "Digite um nome de usuário válido, como no endereço do perfil.");
     rememberTimeZone();
-    router.push(retrospectivePath(login, options));
+    startTransition(() => router.push(retrospectivePath(login, options)));
   }
 
   function loginField(id: Field, label: string, current: string, set: (next: string) => void, placeholder: string) {
@@ -303,8 +305,8 @@ export function UserForm({ currentYear, firstYear, sessionLogin, canLogin, login
         </div>
 
         <div className={s.actions}>
-          <button type="submit" className={s.submit}>
-            {versus ? "Comparar perfis" : sessionLogin ? `Ver o meu ${year}` : "Compilar meu ano"}
+          <button type="submit" className={s.submit} disabled={pending}>
+            {pending ? "Carregando…" : versus ? "Comparar perfis" : sessionLogin ? `Ver o meu ${year}` : "Compilar meu ano"}
           </button>
 
           <div className={s.alt}>

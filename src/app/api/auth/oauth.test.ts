@@ -5,6 +5,8 @@ import { currentYear } from "@/lib/retrospective";
 import { GET as start } from "./login/route";
 import { GET as finish } from "./callback/route";
 
+vi.mock("server-only", () => ({}));
+
 vi.mock("@/lib/session", () => ({
   STATE_COOKIE: "recompiled_oauth_state",
   SESSION_COOKIE: "recompiled_session",
@@ -67,5 +69,18 @@ describe("retorno do GitHub", () => {
     const response = await finishLogin("outro-state", cookie);
     expect(response.headers.get("location")).toBe(`${ORIGIN}/?erro=login`);
     expect(exchange).not.toHaveBeenCalled();
+  });
+
+  it("limita a troca de códigos por cliente antes de consultar o GitHub", async () => {
+    vi.stubEnv("VERCEL", "1");
+    const request = () => new NextRequest(`${ORIGIN}/api/auth/callback?code=test&state=state`, {
+      headers: { cookie: `${STATE_COOKIE}=state`, "x-vercel-forwarded-for": "192.0.2.11" },
+    });
+    for (let i = 0; i < 12; i++) expect((await finish(request())).status).toBe(307);
+
+    const limited = await finish(request());
+    expect(limited.status).toBe(429);
+    expect(Number(limited.headers.get("Retry-After"))).toBeGreaterThan(0);
+    expect(exchange).toHaveBeenCalledTimes(12);
   });
 });

@@ -3,9 +3,11 @@ import { isIP } from "node:net";
 
 const MINUTE = 60_000;
 const limits = {
-  collection: { window: 10 * MINUTE, total: 120 },
+  collection: { window: 10 * MINUTE, total: 120, perClient: 24 },
   stats: { window: MINUTE, total: 240, perClient: 60 },
   card: { window: MINUTE, total: 120, perClient: 24 },
+  login: { window: MINUTE, total: 120, perClient: 8 },
+  oauth: { window: 10 * MINUTE, total: 150, perClient: 12 },
 } as const;
 
 const buckets = new Map<string, { count: number; endsAt: number }>();
