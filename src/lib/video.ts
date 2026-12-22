@@ -24,6 +24,7 @@ export const VIDEO_SIZE = { width: VIDEO_STAGE.width * VIDEO_SCALE, height: VIDE
 /** Duração usada para telas que no player esperam o toque (sem avanço automático). */
 export const VIDEO_STILL_DURATION = 6500;
 export const AUDIO_FADE_SECONDS = 1.2;
+export const MEME_BACKGROUND_VOLUME = 0.1;
 
 export interface VideoSlideInput {
   id: string;
