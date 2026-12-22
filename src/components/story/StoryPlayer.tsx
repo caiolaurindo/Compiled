@@ -8,6 +8,7 @@ import { soundtrackFor } from "@/lib/video";
 import type { YearStats } from "@/types/stats";
 import { buildSlides, ShareSlide, type SlideContext, type SlideDef } from "@/components/slides";
 import { canRenderVideo, SlideVideo } from "@/components/video/SlideVideo";
+import { playStoryCue } from "./storyAudio";
 import s from "./player.module.css";
 
 const DEFAULT_DURATION = 6500;
@@ -50,29 +51,31 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCar
   const [audioBlocked, setAudioBlocked] = useState(false);
   const [audioFailed, setAudioFailed] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const cueContext = useRef<AudioContext | null>(null);
+  const lastCue = useRef<number | null>(null);
   const reducedMotion = useSyncExternalStore(subscribeToMotion, prefersReducedMotion, initialMotionPreference);
   const videoSupported = useSyncExternalStore(subscribeToNothing, canRenderVideo, notOnServer);
   const [videoSlide, setVideoSlide] = useState<SlideDef | null>(null);
   const videoButton = useRef<HTMLButtonElement>(null);
   const userPaused = manualPause ?? reducedMotion;
   const paused = userPaused || hidden || holding || !!videoSlide;
-  const [progress, setProgress] = useState(0);
+  const [elapsed, setElapsed] = useState(0);
   const holdTimer = useRef<number | null>(null);
   const held = useRef(false);
-  const progressRef = useRef(0);
+  const elapsedRef = useRef(0);
 
   const sharePersonality = useCallback(() => {
     setCardVariant("personality");
     setIndex(storySlides.length);
-    setProgress(0);
-    progressRef.current = 0;
+    setElapsed(0);
+    elapsedRef.current = 0;
   }, [storySlides.length]);
 
   const restart = useCallback(() => {
     setCardVariant("retrospective");
     setIndex(0);
-    setProgress(0);
-    progressRef.current = 0;
+    setElapsed(0);
+    elapsedRef.current = 0;
   }, []);
   const ctx: SlideContext = useMemo(() => ({ routeLogin, restart, sharePersonality }), [routeLogin, restart, sharePersonality]);
 
@@ -93,15 +96,30 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCar
     [storySlides, ctx, displayUrl, shareUrl, palette, timeZone, personalCard, cardVariant],
   );
   const slide = slides[index];
-  const duration = slide.duration === undefined ? DEFAULT_DURATION : slide.duration;
+  const contentDuration = slide.duration === undefined ? DEFAULT_DURATION : slide.duration;
+  const countdownDuration = reducedMotion ? 0 : (slide.countdownSeconds ?? 0) * 1000;
+  const duration = contentDuration === null ? null : contentDuration + countdownDuration;
+  const countdown = Math.max(0, Math.ceil((countdownDuration - elapsed) / 1000));
+  const progress = duration === null ? 1 : Math.min(1, elapsed / duration);
   const sharing = slide.id === "share";
   const soundOn = audioEnabled && !audioBlocked;
   const soundAction = audioFailed ? "Tentar ligar o som" : soundOn ? "Desligar som" : "Ativar som";
   const pauseAction = userPaused ? "Continuar" : "Pausar";
 
+  const prepareCues = useCallback(() => {
+    if (typeof AudioContext === "undefined") return;
+    try {
+      const context = cueContext.current ??= new AudioContext();
+      if (context.state !== "running") void context.resume().catch(() => {});
+    } catch {
+      // A trilha continua disponível se o navegador não oferecer Web Audio.
+    }
+  }, []);
+
   const playAudio = useCallback(() => {
     const audio = audioRef.current;
     if (!audio || !audio.paused) return;
+    if (navigator.userActivation?.isActive) prepareCues();
     if (!audio.getAttribute("src")) audio.src = soundtrackFor().src;
     void audio.play().catch((error: unknown) => {
       if ((error instanceof DOMException && error.name === "AbortError") || audioRef.current !== audio) return;
@@ -115,7 +133,7 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCar
       setAudioEnabled(false);
       setAudioFailed(true);
     });
-  }, []);
+  }, [prepareCues]);
 
   function toggleAudio() {
     setAudioFailed(false);
@@ -143,13 +161,30 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCar
 
   useEffect(() => {
     const audio = audioRef.current;
-    return () => audio?.pause();
+    return () => {
+      audio?.pause();
+      const context = cueContext.current;
+      cueContext.current = null;
+      if (context) void context.close().catch(() => {});
+    };
   }, []);
+
+  useEffect(() => {
+    const current = countdownDuration > 0 ? countdown : null;
+    const previous = lastCue.current;
+    lastCue.current = current;
+    const context = cueContext.current;
+    if (
+      current === null || current === previous || (current === 0 && previous === null) ||
+      paused || !soundOn || audioRef.current?.paused !== false || !context
+    ) return;
+    return playStoryCue(context, current === 0);
+  }, [countdown, countdownDuration, paused, soundOn]);
 
   const go = useCallback((delta: number) => {
     setIndex(i => Math.max(0, Math.min(slides.length - 1, i + delta)));
-    setProgress(0);
-    progressRef.current = 0;
+    setElapsed(0);
+    elapsedRef.current = 0;
   }, [slides.length]);
 
   // Avanço automático: mede o tempo com requestAnimationFrame para a barra andar lisa.
@@ -158,10 +193,11 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCar
     let raf = 0;
     let last = performance.now();
     const tick = (now: number) => {
-      progressRef.current += (now - last) / duration;
-      last = now;
-      if (progressRef.current >= 1) { go(1); return; }
-      setProgress(progressRef.current);
+      const frameTime = Math.max(now, last);
+      elapsedRef.current += frameTime - last;
+      last = frameTime;
+      if (elapsedRef.current >= duration) { go(1); return; }
+      setElapsed(elapsedRef.current);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -215,10 +251,13 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCar
 
   return (
     <main className={s.page} style={paletteStyle(palette) as CSSProperties}>
-      <audio ref={audioRef} loop preload="none" onPlaying={() => setAudioBlocked(false)} />
+      <audio ref={audioRef} loop preload="none" onPlaying={() => {
+        setAudioBlocked(false);
+        prepareCues();
+      }} />
       <div className={`${s.stage} slide-theme-${slide.theme}`}>
         <div key={slide.id} className={s.slideHost}>
-          {slide.render(stats, ctx)}
+          {slide.render(stats, countdown > 0 ? { ...ctx, countdown: { seconds: countdown, paused } } : ctx)}
         </div>
 
         {slide.id !== "share" && (
@@ -250,7 +289,7 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCar
           <div className={s.bars} aria-hidden>
             {slides.map((sl, i) => (
               <div key={sl.id} className={s.bar}>
-                <div className={s.fill} style={{ transform: `scaleX(${i < index ? 1 : i === index ? (duration === null ? 1 : progress) : 0})` }} />
+                <div className={s.fill} style={{ transform: `scaleX(${i < index ? 1 : i === index ? progress : 0})` }} />
               </div>
             ))}
           </div>
@@ -266,7 +305,7 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCar
                   </svg>
                 </button>
               )}
-              <button type="button" className={s.control} onClick={toggleAudio} aria-label="Trilha sonora" aria-pressed={soundOn} title={soundAction}>
+              <button type="button" className={s.control} onClick={toggleAudio} aria-label="Som do story" aria-pressed={soundOn} title={soundAction}>
                 <svg className={s.controlIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   {soundOn ? (
                     <>

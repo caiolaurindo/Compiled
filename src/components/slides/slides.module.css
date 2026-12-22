@@ -277,6 +277,17 @@
   padding-bottom: 5cqw;
   text-align: center;
 }
+.archCountdown {
+  gap: 7cqw;
+}
+.archCountdownDigit {
+  animation: countdown-pulse 1s var(--ease-out) both;
+}
+@keyframes countdown-pulse {
+  0% { opacity: 0.5; transform: scale(0.87); }
+  24%, 72% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0.4; transform: scale(1.04); }
+}
 .archPortrait {
   --art-cell: min(3.1cqw, 1.8cqh);
   --art-gap: calc(var(--art-cell) / 10);
@@ -373,6 +384,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .confetti { display: none; }
+  .archCountdownDigit { animation: none; }
 }
 
 /* ----- compartilhar ----- */
