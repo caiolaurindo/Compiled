@@ -1,5 +1,6 @@
 import { compact } from "@/lib/stats/labels";
 import { SlideFrame, type SlideProps } from "./Slide";
+import { DiffScroll } from "./Backdrops";
 import s from "./slides.module.css";
 
 export function hasShipped(st: SlideProps["stats"]) {
@@ -8,7 +9,7 @@ export function hasShipped(st: SlideProps["stats"]) {
 
 export function ShippedSlide({ stats }: SlideProps) {
   return (
-    <SlideFrame theme="dark" label="O que foi pro ar">
+    <SlideFrame theme="dark" label="O que foi pro ar" backdrop={<DiffScroll />}>
       <h2 className={s.title}>O que foi pro ar.</h2>
       <div className={s.spacer} />
       <ul className={s.facts}>

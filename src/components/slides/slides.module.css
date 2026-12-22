@@ -11,6 +11,7 @@
   background: var(--slide-bg);
   color: var(--slide-text);
   overflow: hidden;
+  isolation: isolate;
 }
 
 /* Paletas das células por tema: sobre o destaque, as células acesas usam os tons mais escuros. */
@@ -218,8 +219,9 @@
   color: var(--slide-muted);
 }
 .facts span {
-  font-size: 4.6cqw;
-  color: var(--slide-muted);
+  font-size: 5cqw;
+  line-height: 1.25;
+  color: var(--slide-text);
 }
 
 .legend {
@@ -243,6 +245,28 @@
 .legend .pct {
   margin-left: auto;
   color: var(--slide-muted);
+}
+
+/* Gráficos em telas de fundo verde-escuro (linguagens, mês): painel escuro com os tons do grid de contribuições,
+   para que até a menor linguagem apareça sobre o fundo do tema. */
+.chartPanel {
+  --cell-0: var(--level-0);
+  --cell-1: var(--level-1);
+  --cell-2: var(--level-2);
+  display: flex;
+  flex-direction: column;
+  gap: 5cqw;
+  align-self: flex-start;
+  padding: 3cqw;
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+.chartPanel .pct {
+  color: var(--color-text-muted);
+}
+.chartPanel .legend i {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 18%, transparent);
 }
 
 /* ----- arquétipo ----- */

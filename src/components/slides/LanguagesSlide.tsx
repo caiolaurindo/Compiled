@@ -13,16 +13,18 @@ export function LanguagesSlide({ stats }: SlideProps) {
       <p className={s.lead}>A linguagem do seu ano</p>
       <h2 className={s.title} style={{ marginTop: "4cqw" }}>{top.name}.</h2>
       <div className={s.spacer} />
-      <Cells matrix={matrix} size="7cqw" gap="1.6cqw" animate stagger={7} label="Cada quadradinho é 1% dos commits" />
-      <ul className={s.legend} style={{ marginTop: "7cqw" }}>
-        {stats.languages.map((l, i) => (
-          <li key={l.name}>
-            <i style={{ background: `var(--cell-${4 - i}, var(--level-${4 - i}))` }} />
-            {l.name}
-            <span className={s.pct}>{l.percent}%</span>
-          </li>
-        ))}
-      </ul>
+      <div className={s.chartPanel}>
+        <Cells matrix={matrix} size="6.4cqw" gap="1.4cqw" animate stagger={7} label="Cada quadradinho é 1% dos commits" />
+        <ul className={s.legend}>
+          {stats.languages.map((l, i) => (
+            <li key={l.name}>
+              <i style={{ background: `var(--cell-${4 - i}, var(--level-${4 - i}))` }} />
+              {l.name}
+              <span className={s.pct}>{l.percent}%</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </SlideFrame>
   );
 }

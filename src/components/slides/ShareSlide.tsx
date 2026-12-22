@@ -81,7 +81,7 @@ export function ShareSlide({ stats, ctx, url, shareUrl, palette, timeZone, perso
   }
 
   return (
-    <SlideFrame theme="dark" className={s.share} label="Compartilhar">
+    <SlideFrame theme="dark" className={s.share} label="Compartilhar" texture>
       {stats.commits > 0 && (
         <fieldset
           className={s.cardSelector}

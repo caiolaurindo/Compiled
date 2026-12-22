@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { SlideTheme } from "@/lib/brand";
 import type { YearStats } from "@/types/stats";
+import { Backdrop } from "./Backdrops";
 import s from "./slides.module.css";
 
 export interface SlideProps {
@@ -27,9 +28,21 @@ export interface SlideContext {
 
 const themeClass: Record<SlideTheme, string> = { dark: s.dark, accent: s.accent, neon: s.neon, deep: s.deep };
 
-export function SlideFrame({ theme, className, children, label }: { theme: SlideTheme; className?: string; children: ReactNode; label: string }) {
+interface FrameProps {
+  theme: SlideTheme;
+  className?: string;
+  children: ReactNode;
+  label: string;
+  /** Fundo da tela (ver Backdrops.tsx). Toda tela ganha o granulado. */
+  backdrop?: ReactNode;
+  /** Textura de tinta atrás do efeito. Só em telas em que não atrapalha a leitura. */
+  texture?: boolean;
+}
+
+export function SlideFrame({ theme, className, children, label, backdrop, texture }: FrameProps) {
   return (
-    <section className={[s.slide, `slide-theme-${theme}`, themeClass[theme], className].filter(Boolean).join(" ")} aria-label={label}>
+    <section className={[s.slide, `slide-theme-${theme}`, themeClass[theme], className].filter(Boolean).join(" ")} aria-label={label} data-slide-frame="">
+      <Backdrop texture={texture}>{backdrop}</Backdrop>
       {children}
     </section>
   );

@@ -1,0 +1,374 @@
+/*
+ * Fundos das telas. Ficam numa camada atrás do conteúdo (z-index -1 dentro do slide isolado).
+ * As cores vêm só da paleta: níveis, fundo e texto do tema, às vezes com transparência.
+ * Os laços infinitos têm um quadro parado bonito como estilo base, que é o que aparece
+ * com movimento reduzido. As animações de entrada partem de `from`.
+ */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Granulado: ruído usado como máscara de uma camada na cor do texto do tema. */
+.grain {
+  position: absolute;
+  inset: 0;
+  background: var(--slide-text);
+  opacity: 0.09;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.2 -.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.2 -.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  -webkit-mask-size: 180px;
+  mask-size: 180px;
+}
+
+/*
+ * Textura de tinta (aquarela + veios). Cada tema pinta as camadas com tons vizinhos do
+ * próprio fundo, para dar matéria sem brigar com o texto.
+ */
+.texture,
+.texture i {
+  position: absolute;
+  inset: 0;
+}
+.texture i {
+  -webkit-mask: var(--mask) 0 0 / 100% 100% no-repeat;
+  mask: var(--mask) 0 0 / 100% 100% no-repeat;
+}
+.washA { background: var(--level-1); opacity: 0.35; }
+.washB { background: var(--level-0); opacity: 0.8; }
+.veins { background: var(--level-2); opacity: 0.3; }
+
+:global(.slide-theme-deep) > .backdrop .washA { background: var(--level-2); opacity: 0.55; }
+:global(.slide-theme-deep) > .backdrop .washB { background: var(--color-bg); opacity: 0.4; }
+:global(.slide-theme-deep) > .backdrop .veins { background: var(--color-on-deep-muted); opacity: 0.3; }
+
+:global(.slide-theme-accent) > .backdrop .washA { background: var(--level-4); opacity: 0.55; }
+:global(.slide-theme-accent) > .backdrop .washB { background: var(--level-2); opacity: 0.35; }
+:global(.slide-theme-accent) > .backdrop .veins { background: var(--color-on-accent); opacity: 0.28; }
+
+:global(.slide-theme-neon) > .backdrop .washA { background: var(--level-3); opacity: 0.4; }
+:global(.slide-theme-neon) > .backdrop .washB { background: var(--personality-4); opacity: 0.3; }
+:global(.slide-theme-neon) > .backdrop .veins { background: var(--color-on-accent); opacity: 0.12; }
+
+/* ----- grid de células (máscara com quadradinhos de canto arredondado, como o logo) ----- */
+.grid {
+  --step: 7.5cqw;
+  position: absolute;
+  inset: -1cqw;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect width='8' height='8' x='1' y='1' rx='1.6'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect width='8' height='8' x='1' y='1' rx='1.6'/%3E%3C/svg%3E");
+  -webkit-mask-size: var(--step) var(--step);
+  mask-size: var(--step) var(--step);
+}
+
+/* O ano */
+.cornerGlow {
+  position: absolute;
+  right: -40cqw;
+  top: -30cqw;
+  width: 110cqw;
+  height: 110cqw;
+  background: radial-gradient(circle, color-mix(in srgb, var(--level-2) 45%, transparent), transparent 65%);
+  animation: breathe 7s ease-in-out infinite alternate;
+}
+@keyframes breathe {
+  from { opacity: 0.55; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1.06); }
+}
+
+/* Sequência */
+.stripes {
+  position: absolute;
+  inset: -20% -40% -20% -40%;
+  background: repeating-linear-gradient(115deg, var(--level-4) 0 3.2cqw, transparent 3.2cqw 12cqw);
+  opacity: 0.55;
+  -webkit-mask-image: linear-gradient(160deg, transparent 32%, #000 78%);
+  mask-image: linear-gradient(160deg, transparent 32%, #000 78%);
+  animation: race 1.1s linear infinite;
+}
+@keyframes race {
+  from { transform: translateX(0); }
+  to { transform: translateX(13.24cqw); }
+}
+
+/* Horário de pico */
+.dial {
+  position: absolute;
+  left: 66%;
+  top: 29%;
+  width: 0;
+  height: 0;
+}
+.tick {
+  position: absolute;
+  left: -1.5cqw;
+  top: -1.5cqw;
+  width: 3cqw;
+  height: 3cqw;
+  border-radius: 20%;
+  background: var(--level-1);
+  transform: rotate(calc(var(--i) * 15deg)) translateY(-38cqw);
+}
+.tickMajor {
+  background: var(--level-2);
+}
+.tickPeak {
+  background: var(--level-4);
+  box-shadow: 0 0 3cqw var(--level-3);
+  animation: peak 1.6s ease-in-out 1.8s infinite alternate;
+}
+@keyframes peak {
+  to { box-shadow: 0 0 6cqw var(--level-4); }
+}
+.hand {
+  position: absolute;
+  left: -0.4cqw;
+  bottom: 0;
+  width: 0.8cqw;
+  height: 33cqw;
+  border-radius: 0.4cqw;
+  background: linear-gradient(to top, transparent, var(--level-3));
+  transform-origin: 50% 100%;
+  transform: rotate(calc(var(--hour) * 15deg));
+  animation: hand 1.8s cubic-bezier(0.3, 1.25, 0.4, 1) 0.2s backwards;
+}
+@keyframes hand {
+  from { transform: rotate(calc(var(--hour) * 15deg - 360deg)); }
+}
+.hub {
+  position: absolute;
+  left: -1.6cqw;
+  top: -1.6cqw;
+  width: 3.2cqw;
+  height: 3.2cqw;
+  border-radius: 20%;
+  background: var(--level-3);
+}
+
+/* Madrugada */
+.skyGlow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(70cqw 70cqw at 82% 14%, color-mix(in srgb, var(--level-2) 55%, transparent), transparent 70%),
+    linear-gradient(to bottom, var(--color-bg), transparent 70%);
+}
+.star {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 20%;
+  background: var(--color-on-deep-muted);
+  opacity: 0.5;
+  animation: twinkle var(--dur) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes twinkle {
+  from { opacity: 0.12; transform: scale(0.7); }
+  to { opacity: 0.95; transform: scale(1); }
+}
+.moon {
+  position: absolute;
+  right: 9cqw;
+  top: 17cqw;
+  --cell-3: var(--level-3);
+  --cell-4: var(--color-on-deep-muted);
+  filter: drop-shadow(0 0 4cqw color-mix(in srgb, var(--level-3) 60%, transparent));
+  animation: float 6s ease-in-out infinite alternate;
+}
+@keyframes float {
+  from { transform: translateY(-1.5cqw); }
+  to { transform: translateY(1.5cqw); }
+}
+
+/* Sexta: um sol de listras se pondo no rodapé, em tons vizinhos do fundo. */
+.sunset {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 34%;
+  overflow: hidden;
+}
+.sun {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  width: 92cqw;
+  height: 92cqw;
+  margin-left: -46cqw;
+  border-radius: 50%;
+  background: linear-gradient(to bottom, var(--level-4), color-mix(in srgb, var(--level-4) 45%, transparent));
+  -webkit-mask-image: repeating-linear-gradient(to bottom, #000 0 6cqw, transparent 6cqw 8cqw);
+  mask-image: repeating-linear-gradient(to bottom, #000 0 6cqw, transparent 6cqw 8cqw);
+  opacity: 0.7;
+  animation: set 9s ease-in-out infinite alternate;
+}
+@keyframes set {
+  from { transform: translateY(-3cqw); }
+  to { transform: translateY(5cqw); }
+}
+/* Projeto favorito */
+.graph {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.45;
+}
+.lineMain,
+.lineBranch {
+  fill: none;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: draw 2.4s var(--ease-out) var(--delay, 0s) backwards;
+}
+.lineMain {
+  stroke: var(--level-2);
+}
+.lineBranch {
+  stroke: var(--level-3);
+}
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+}
+.node,
+.nodeMerge {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop 500ms var(--ease-out) var(--delay) backwards;
+}
+.node {
+  fill: var(--level-3);
+}
+.nodeMerge {
+  fill: var(--level-4);
+}
+@keyframes pop {
+  from { opacity: 0; transform: scale(0); }
+}
+
+/* Entregas */
+.diff {
+  position: absolute;
+  inset: 0;
+  opacity: 0.3;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 8%, #000 18%, #000 30%, transparent 48%);
+  mask-image: linear-gradient(to bottom, transparent 8%, #000 18%, #000 30%, transparent 48%);
+}
+.diffRun {
+  display: flex;
+  flex-direction: column;
+  animation: scroll 26s linear infinite;
+}
+@keyframes scroll {
+  from { transform: translateY(0); }
+  to { transform: translateY(-50%); }
+}
+.diffRow {
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+  height: 6.4cqw;
+  padding: 0 7.5cqw;
+}
+.diffMark {
+  width: 1.6cqw;
+  height: 1.6cqw;
+  border-radius: 20%;
+}
+.diffCode {
+  height: 2cqw;
+  width: var(--w);
+  margin-left: calc(var(--indent) * 5cqw);
+  border-radius: 1cqw;
+}
+.added {
+  background: color-mix(in srgb, var(--level-1) 70%, transparent);
+}
+.added .diffMark,
+.added .diffCode {
+  background: var(--level-3);
+}
+.removed .diffMark,
+.removed .diffCode {
+  background: var(--color-border);
+}
+.context .diffCode {
+  background: var(--level-0);
+}
+
+/* Mês top (as barras começam em 7.5cqw + 3cqw do painel e cada coluna ocupa 4.9cqw + 1.8cqw) */
+.beam {
+  position: absolute;
+  top: -8%;
+  left: calc(10.5cqw + var(--month) * 6.7cqw + 2.45cqw);
+  width: 52cqw;
+  height: 100%;
+  margin-left: -26cqw;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--level-4) 6%, transparent), color-mix(in srgb, var(--level-3) 22%, transparent) 88%, transparent);
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  transform-origin: 50% 0;
+  animation: sway 5s ease-in-out infinite alternate;
+}
+@keyframes sway {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
+}
+.floorGlow {
+  position: absolute;
+  left: calc(10.5cqw + var(--month) * 6.7cqw + 2.45cqw);
+  bottom: 18%;
+  width: 70cqw;
+  height: 30cqw;
+  margin-left: -35cqw;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--level-3) 22%, transparent), transparent);
+}
+
+/* Personalidade */
+.rays {
+  position: absolute;
+  left: 50%;
+  top: 31%;
+  width: 180cqw;
+  height: 180cqw;
+  margin: -90cqw 0 0 -90cqw;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--level-3) 75%, transparent) 0 6deg, transparent 6deg 15deg);
+  -webkit-mask-image: radial-gradient(closest-side, #000 18%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 18%, transparent 100%);
+  animation: spin 48s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Ano vazio */
+.emptyGrid {
+  background: var(--color-bg);
+  opacity: 0.8;
+}
+.cursor {
+  position: absolute;
+  left: calc(var(--step) * 1);
+  top: calc(var(--step) * 12);
+  width: var(--step);
+  height: var(--step);
+  background: var(--level-4);
+  animation: blink 1.1s steps(1) infinite;
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .backdrop * {
+    animation: none !important;
+  }
+}

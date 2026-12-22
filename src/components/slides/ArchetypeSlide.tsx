@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { Cells } from "@/components/ui/Cells";
 import { personalityMatrix } from "@/lib/cells/personalities";
 import { SlideFrame, type SlideProps } from "./Slide";
+import { Sunburst } from "./Backdrops";
 import s from "./slides.module.css";
 
 const confetti = [
@@ -16,7 +17,7 @@ export function ArchetypeSlide({ stats, onShare }: SlideProps & { onShare: () =>
   const { id, title, tagline, reason } = stats.archetype;
 
   return (
-    <SlideFrame theme="neon" className={s.arch} label="Sua personalidade">
+    <SlideFrame theme="neon" className={s.arch} label="Sua personalidade" backdrop={<Sunburst />} texture>
       <div className={s.archPortrait}>
         <Cells matrix={personalityMatrix(id)} size="var(--art-cell)" gap="var(--art-gap)" animate stagger={2} />
         <div className={s.confetti} aria-hidden="true">

@@ -3,6 +3,7 @@ import { Cells } from "@/components/ui/Cells";
 import { yearLayout } from "@/lib/cells/year";
 import { MONTHS_SHORT, shortDate } from "@/lib/stats/labels";
 import { SlideFrame, type SlideProps } from "./Slide";
+import { CornerGlow } from "./Backdrops";
 import s from "./slides.module.css";
 
 /** O ano inteiro em pé: uma linha por semana, de segunda a domingo. */
@@ -22,7 +23,7 @@ export function YearSlide({ stats }: SlideProps) {
   if (peakWeek !== null && Math.abs(streakLabelWeek - peakWeek) < 4) streakLabelWeek = peakWeek + 4;
 
   return (
-    <SlideFrame theme="dark" label="Seu ano, dia a dia">
+    <SlideFrame theme="dark" label="Seu ano, dia a dia" backdrop={<CornerGlow />} texture>
       <h2 className={s.title}>Seu ano, dia a dia.</h2>
       <div className={s.yearWrap}>
         {MONTHS_SHORT.map((m, i) => {
