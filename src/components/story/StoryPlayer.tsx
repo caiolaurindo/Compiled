@@ -258,6 +258,13 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCar
               {index + 1} de {slides.length}
             </span>
             <div className={s.controls}>
+              {sharing && index > 0 && (
+                <button type="button" className={s.control} onClick={() => go(-1)} aria-label="Voltar para a tela anterior" title="Voltar para a tela anterior">
+                  <svg className={s.controlIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M15 5l-7 7 7 7" />
+                  </svg>
+                </button>
+              )}
               {!sharing && (
                 <button type="button" className={s.control} onClick={toggleAudio} aria-label="Trilha sonora" aria-pressed={soundOn} title={soundAction}>
                   <svg className={s.controlIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
