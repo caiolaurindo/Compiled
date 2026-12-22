@@ -7,7 +7,7 @@ import type { Output } from "mediabunny";
 import { paletteStyle, type PaletteId } from "@/lib/brand";
 import {
   barRects, loopWithFade, planSeconds, soundtrackFor, VIDEO_FPS, VIDEO_SCALE, VIDEO_SIZE, VIDEO_STAGE,
-  videoFilename, videoPlan, type BarRect,
+  MEME_BACKGROUND_VOLUME, videoFilename, videoPlan, type BarRect,
 } from "@/lib/video";
 import type { YearStats } from "@/types/stats";
 import type { SlideContext, SlideDef } from "@/components/slides/Slide";
@@ -85,16 +85,35 @@ function drawBars(draw: CanvasRenderingContext2D, bars: BarRect[], current: numb
   draw.restore();
 }
 
-/** A trilha do player, em loop até a duração do vídeo e com fade no fim. */
-async function loadSoundtrack(seconds: number): Promise<AudioBuffer> {
+async function decodeAudio(context: OfflineAudioContext, src: string, signal: AbortSignal): Promise<AudioBuffer> {
+  const response = await fetch(src, { signal });
+  if (!response.ok) throw new Error(`áudio: ${response.status}`);
+  return context.decodeAudioData(await response.arrayBuffer());
+}
+
+/** A trilha termina com fade. O meme toca uma vez sobre a trilha reduzida. */
+async function loadSoundtrack(seconds: number, memeAudio: string | undefined, signal: AbortSignal): Promise<AudioBuffer | null> {
   const track = soundtrackFor();
-  const response = await fetch(track.src);
-  if (!response.ok) throw new Error(`trilha: ${response.status}`);
-  const decoded = await new OfflineAudioContext(2, 1, 48000).decodeAudioData(await response.arrayBuffer());
-  const length = Math.max(1, Math.round(seconds * decoded.sampleRate));
-  const out = new AudioBuffer({ length, numberOfChannels: decoded.numberOfChannels, sampleRate: decoded.sampleRate });
-  for (let channel = 0; channel < decoded.numberOfChannels; channel++) {
-    out.copyToChannel(loopWithFade(decoded.getChannelData(channel), length, decoded.sampleRate, undefined, track.videoStart), channel);
+  const context = new OfflineAudioContext(2, 1, 48000);
+  const [music, meme] = await Promise.all([
+    decodeAudio(context, track.src, signal).catch(() => null),
+    memeAudio ? decodeAudio(context, memeAudio, signal).catch(() => null) : null,
+  ]);
+  if (!music && !meme) return null;
+
+  const sampleRate = context.sampleRate;
+  const length = Math.max(1, Math.round(seconds * sampleRate));
+  const channels = Math.max(music?.numberOfChannels ?? 0, meme?.numberOfChannels ?? 0);
+  const out = new AudioBuffer({ length, numberOfChannels: channels, sampleRate });
+  for (let channel = 0; channel < channels; channel++) {
+    const samples = music
+      ? loopWithFade(music.getChannelData(channel % music.numberOfChannels), length, sampleRate, undefined, track.videoStart)
+      : new Float32Array(length);
+    if (meme) {
+      const clip = meme.getChannelData(channel % meme.numberOfChannels);
+      for (let i = 0; i < length; i++) samples[i] = samples[i] * MEME_BACKGROUND_VOLUME + (clip[i] ?? 0);
+    }
+    out.copyToChannel(samples, channel);
   }
   return out;
 }
@@ -142,7 +161,8 @@ export function SlideVideo({ stats, slide, palette, routeLogin, onClose }: Props
       const videoCodec = await mb.getFirstEncodableVideoCodec(["avc", "hevc", "vp9", "av1"], { width, height, frameRate: VIDEO_FPS });
       if (!videoCodec) throw new ExportError("Este navegador não consegue gerar vídeo. Tente no Chrome, no Edge ou no Safari atualizados.");
 
-      const music = await loadSoundtrack(seconds).catch(() => null);
+      const music = await loadSoundtrack(seconds, slide.audio, abort.signal).catch(() => null);
+      check();
       const audioCodec = music
         ? await mb.getFirstEncodableAudioCodec(["aac", "opus"], { numberOfChannels: music.numberOfChannels, sampleRate: music.sampleRate })
         : null;

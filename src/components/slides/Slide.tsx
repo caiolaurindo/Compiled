@@ -19,6 +19,8 @@ export interface SlideDef {
   duration?: number | null;
   /** Segundos de contagem no player antes de exibir o conteúdo. */
   countdownSeconds?: number;
+  /** Áudio que toca com a trilha de fundo reduzida. */
+  audio?: string;
 }
 
 export interface SlideContext {
@@ -27,6 +29,7 @@ export interface SlideContext {
   restart: () => void;
   sharePersonality: () => void;
   countdown?: { seconds: number; paused: boolean };
+  playMeme?: () => void;
 }
 
 const themeClass: Record<SlideTheme, string> = { dark: s.dark, accent: s.accent, neon: s.neon, deep: s.deep };

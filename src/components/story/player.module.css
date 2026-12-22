@@ -41,6 +41,15 @@
   animation: enter 340ms var(--ease-out);
 }
 
+.slideHostNav {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.slideHostNav :is(a, button) {
+  pointer-events: auto;
+}
+
 @keyframes enter {
   from {
     opacity: 0;

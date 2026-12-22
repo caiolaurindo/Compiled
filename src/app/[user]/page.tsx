@@ -9,6 +9,7 @@ import { RateLimitError } from "@/lib/rate-limit";
 import { parsePalette } from "@/lib/brand";
 import { DEMO_LOGIN, parseYear, retrospectiveLoginPath, retrospectivePath } from "@/lib/retrospective";
 import { displayUrl, publicSiteUrl } from "@/lib/site";
+import { memeFor } from "@/lib/stats/meme";
 import { Problem } from "./Problem";
 
 type Props = PageProps<"/[user]">;
@@ -66,6 +67,7 @@ export default async function UserPage(props: Props) {
       timeZone={timeZone}
       personalCard={personal}
       initialCard={variant}
+      initialMeme={stats.commits > 0 ? memeFor(stats) : null}
       routeLogin={login}
       displayUrl={displayUrl()}
       shareUrl={publicSiteUrl() + path}

@@ -12,6 +12,8 @@ import { ShippedSlide, hasShipped } from "./ShippedSlide";
 import { MonthSlide } from "./MonthSlide";
 import { ArchetypeSlide } from "./ArchetypeSlide";
 import { EmptySlide } from "./EmptySlide";
+import { MemeSlide } from "./MemeSlide";
+import type { ProfileMeme } from "@/lib/stats/meme";
 import { FavoriteProjectSlide, FridaySlide, MidnightSlide } from "./CommitHighlights";
 
 export type { SlideDef, SlideContext } from "./Slide";
@@ -21,7 +23,7 @@ export { ShareSlide } from "./ShareSlide";
  * A sequência de telas. Só entra o que tem número positivo para mostrar:
  * nada de "0 issues". A tela de compartilhar é adicionada pelo player.
  */
-export function buildSlides(stats: YearStats): SlideDef[] {
+export function buildSlides(stats: YearStats, meme: ProfileMeme | null): SlideDef[] {
   const contributions = stats.contributions;
   const list: (SlideDef | false)[] = [
     { id: "intro", label: "Abertura", theme: "dark", render: st => <IntroSlide stats={st} /> },
@@ -44,6 +46,10 @@ export function buildSlides(stats: YearStats): SlideDef[] {
     stats.commits > 0 && {
       id: "archetype", label: "Personalidade", theme: "neon", duration: 10000, countdownSeconds: 3,
       render: (st, ctx) => <ArchetypeSlide stats={st} onShare={ctx.sharePersonality} countdown={ctx.countdown} />,
+    },
+    !!meme && {
+      id: "meme", label: "Meme do ano", theme: "dark", duration: 9000, audio: meme.audio,
+      render: (st, ctx) => <MemeSlide stats={st} meme={meme} onPlay={ctx.playMeme} />,
     },
   ];
   return list.filter((x): x is SlideDef => !!x);
