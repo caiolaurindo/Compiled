@@ -8,7 +8,7 @@ import { cardPath, parseCardVariant } from "@/lib/card";
 import { RateLimitError } from "@/lib/rate-limit";
 import { parsePalette } from "@/lib/brand";
 import { DEMO_LOGIN, parseYear, retrospectiveLoginPath, retrospectivePath } from "@/lib/retrospective";
-import { displayUrl, siteUrl } from "@/lib/site";
+import { displayUrl, publicSiteUrl } from "@/lib/site";
 import { Problem } from "./Problem";
 
 type Props = PageProps<"/[user]">;
@@ -67,8 +67,8 @@ export default async function UserPage(props: Props) {
       personalCard={personal}
       initialCard={variant}
       routeLogin={login}
-      displayUrl={displayUrl(`/${login}`)}
-      shareUrl={siteUrl() + path}
+      displayUrl={displayUrl()}
+      shareUrl={publicSiteUrl() + path}
     />
   );
 }

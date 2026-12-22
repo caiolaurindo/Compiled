@@ -8,10 +8,10 @@ import "@fontsource/jetbrains-mono/700.css";
 import "@fontsource/unbounded/700.css";
 import "@/styles/tokens.css";
 import "@/styles/globals.css";
-import { siteUrl } from "@/lib/site";
+import { publicSiteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl()),
+  metadataBase: new URL(publicSiteUrl()),
   title: { default: "recompiled — Your year, recompiled.", template: "%s · recompiled" },
   description: "Sua retrospectiva do ano em código, em formato de stories.",
   icons: { icon: "/favicon.svg" },

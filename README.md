@@ -18,7 +18,8 @@ Abra `http://localhost:3000`. Sem nenhuma variável configurada, `/demo` já mos
 
 | Variável | Para quê |
 |---|---|
-| `NEXT_PUBLIC_SITE_URL` | Endereço público (OAuth e links do card) |
+| `NEXT_PUBLIC_SITE_URL` | Endereço onde o servidor roda, usado no login com o GitHub (em desenvolvimento, o localhost) |
+| `PUBLIC_SITE_URL` | Opcional. Endereço impresso no card e usado nos links de compartilhar. Padrão: `https://recompiled-year.vercel.app` |
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | OAuth App, com callback em `<site>/api/auth/callback` |
 | `GITHUB_TOKEN` | Token do servidor com acesso de leitura somente a repositórios públicos. Também gera as prévias sociais. |
 | `SESSION_SECRET` | Segredo da sessão (`openssl rand -base64 32`) |

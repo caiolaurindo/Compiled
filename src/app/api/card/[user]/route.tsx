@@ -41,7 +41,7 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/api/card/[us
   };
   if (params.has("download")) headers["Content-Disposition"] = `attachment; filename="${cardFilename(login, year, format, variant)}"`;
 
-  return new ImageResponse(<ShareCard stats={stats} format={format} variant={variant} url={displayUrl(`/${login}`)} palette={palettes[palette]} />, {
+  return new ImageResponse(<ShareCard stats={stats} format={format} variant={variant} url={displayUrl()} palette={palettes[palette]} />, {
     width,
     height,
     fonts: await cardFonts(),
