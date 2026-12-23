@@ -43,9 +43,9 @@ As imagens de prévia das redes sociais usam `scope=public` e são geradas sem u
 
 As rotas de estatísticas, imagem e autenticação têm limites por instância. Na Vercel também há limite por cliente com base no cabeçalho de IP da plataforma. Coletas novas têm um orçamento separado, e o servidor limita as consultas simultâneas ao GitHub. Quando a API sinaliza que o limite foi atingido, novas consultas com o mesmo token aguardam o prazo indicado. Respostas `429` das rotas incluem `Retry-After`. Em uma implantação com várias instâncias, cada instância aplica seus próprios limites.
 
-### Vídeo dos stories
+### Compartilhamento dos stories
 
-Cada story tem um botão de compartilhar ao lado do som e da pausa. Ao tocar nele, o story pausa e o navegador gera o vídeo daquela tela, com as animações e a trilha sonora: um MP4 de 1080×1920 a 30 fps, com a duração da tela. O processamento usa WebCodecs, por meio de `modern-screenshot` e `mediabunny`, e não passa pelo servidor. Quando o vídeo fica pronto, a pessoa pode compartilhá-lo pelo menu nativo ou baixá-lo. O botão não aparece em navegadores sem WebCodecs. Quando o navegador não consegue gerar o áudio, o vídeo sai sem trilha. O código fica em `src/components/video/` e os cálculos ficam em `src/lib/video.ts`.
+Cada story tem um botão de compartilhar ao lado do som e da pausa. O navegador captura o quadro final uma vez em 1080×1920. A tela do meme exporta um MP4 com o quadro fixo e o áudio. As demais exportam um PNG. A prévia permite baixar o arquivo ou compartilhá-lo pelo menu nativo quando o navegador oferece esse recurso.
 
 ## Como os números são calculados
 
@@ -68,6 +68,6 @@ Cada story tem um botão de compartilhar ao lado do som e da pausa. Ao tocar nel
 - `npm run brand`: regera os logos em `public/brand`
 - `npm run soundtrack:christmas`: regera a trilha de Natal em `public/audio/retrospectiva-natal.m4a`, um arranjo lofi de Jingle Bells (domínio público) sintetizado pelo script. Precisa do `ffmpeg` no PATH.
 
-Em dezembro, pelo relógio de quem assiste, o player e os vídeos usam a trilha de Natal. No resto do ano, usam a trilha lofi.
+Em dezembro, pelo relógio de quem assiste, o player usa a trilha de Natal. No resto do ano, usa a trilha lofi.
 
 Identidade visual em [`docs/brand.md`](docs/brand.md). Protótipo do card em [`docs/share-card/index.html`](docs/share-card/index.html).

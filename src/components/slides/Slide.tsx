@@ -11,7 +11,7 @@ export interface SlideProps {
 export interface SlideDef {
   id: string;
   theme: SlideTheme;
-  /** Nome curto da tela, usado na escolha das telas do vídeo. */
+  /** Nome curto da tela na prévia da imagem. */
   label: string;
   /** Some da sequência se não houver dado positivo para mostrar. */
   render: (stats: YearStats, ctx: SlideContext) => ReactNode;
@@ -19,6 +19,8 @@ export interface SlideDef {
   duration?: number | null;
   /** Segundos de contagem no player antes de exibir o conteúdo. */
   countdownSeconds?: number;
+  /** Áudio que toca com a trilha de fundo reduzida. */
+  audio?: string;
 }
 
 export interface SlideContext {
@@ -27,6 +29,8 @@ export interface SlideContext {
   restart: () => void;
   sharePersonality: () => void;
   countdown?: { seconds: number; paused: boolean };
+  playMeme?: () => void;
+  still?: boolean;
 }
 
 const themeClass: Record<SlideTheme, string> = { dark: s.dark, accent: s.accent, neon: s.neon, deep: s.deep };

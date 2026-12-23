@@ -7,7 +7,7 @@ import b from "./backdrops.module.css";
  * usa só as cores da paleta e fica atrás do conteúdo, sem receber toques.
  */
 
-/** Sequência pseudoaleatória estável: o mesmo fundo no story, no vídeo e no servidor. */
+/** Sequência pseudoaleatória estável: o mesmo fundo no story, na captura e no servidor. */
 const noise = (i: number) => {
   const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
   return x - Math.floor(x);
