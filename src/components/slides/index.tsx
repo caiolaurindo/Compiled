@@ -32,7 +32,7 @@ export function buildSlides(stats: YearStats, meme: ProfileMeme | null): SlideDe
       render: st => <ContributionsSlide year={st.year} contributions={contributions} />,
     },
     stats.commits === 0 && !contributions?.total && { id: "empty", label: "Ano sem commits", theme: "deep", render: st => <EmptySlide stats={st} />, duration: null },
-    stats.commits > 0 && { id: "commits", label: "Commits", theme: "dark", render: st => <CommitsSlide stats={st} /> },
+    stats.commits > 0 && { id: "commits", label: "Commits", theme: "dark", render: (st, ctx) => <CommitsSlide stats={st} still={ctx.still} /> },
     stats.commits > 0 && { id: "year", label: "O ano em células", theme: "dark", render: st => <YearSlide stats={st} />, duration: 8000 },
     !!stats.longestStreak && stats.longestStreak.length > 1 && { id: "streak", label: "Sequência", theme: "accent", render: st => <StreakSlide stats={st} /> },
     stats.favoriteWeekday !== null && { id: "weekday", label: "Dia favorito", theme: "accent", render: st => <WeekdaySlide stats={st} /> },

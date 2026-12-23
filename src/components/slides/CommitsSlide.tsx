@@ -3,13 +3,13 @@ import { decimal, integer } from "@/lib/stats/labels";
 import { SlideFrame, type SlideProps } from "./Slide";
 import s from "./slides.module.css";
 
-export function CommitsSlide({ stats }: SlideProps) {
+export function CommitsSlide({ stats, still }: SlideProps & { still?: boolean }) {
   return (
     <SlideFrame theme="dark" label={`${integer(stats.commits)} commits em ${stats.year}`}>
       <div className={s.spacer} />
       <p className={s.lead}>Em {stats.year}, você fez</p>
       <div style={{ marginTop: "8cqw" }}>
-        <CommitCounter value={stats.commits} />
+        <CommitCounter value={stats.commits} still={still} />
       </div>
       <h2 className={s.title} style={{ marginTop: "6cqw" }}>
         commits.

@@ -4,11 +4,11 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import Link from "next/link";
 import { paletteStyle, type PaletteId } from "@/lib/brand";
 import type { CardVariant } from "@/lib/card";
-import { MEME_BACKGROUND_VOLUME, soundtrackFor } from "@/lib/video";
+import { MEME_BACKGROUND_VOLUME, soundtrackFor } from "@/lib/soundtrack";
 import { memeFor, type ProfileMeme } from "@/lib/stats/meme";
 import type { YearStats } from "@/types/stats";
 import { buildSlides, ShareSlide, type SlideContext, type SlideDef } from "@/components/slides";
-import { canRenderVideo, SlideVideo } from "@/components/video/SlideVideo";
+import { SlideExport } from "./SlideExport";
 import { playStoryCue } from "./storyAudio";
 import s from "./player.module.css";
 
@@ -23,8 +23,6 @@ function subscribeToMotion(onChange: () => void) {
 
 const prefersReducedMotion = () => window.matchMedia(REDUCED_MOTION).matches;
 const initialMotionPreference = () => false;
-const subscribeToNothing = () => () => {};
-const notOnServer = () => false;
 
 interface Props {
   stats: YearStats;
@@ -59,11 +57,10 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCar
   const musicGain = useRef<GainNode | null>(null);
   const lastCue = useRef<number | null>(null);
   const reducedMotion = useSyncExternalStore(subscribeToMotion, prefersReducedMotion, initialMotionPreference);
-  const videoSupported = useSyncExternalStore(subscribeToNothing, canRenderVideo, notOnServer);
-  const [videoSlide, setVideoSlide] = useState<SlideDef | null>(null);
-  const videoButton = useRef<HTMLButtonElement>(null);
+  const [exportSlide, setExportSlide] = useState<SlideDef | null>(null);
+  const exportButton = useRef<HTMLButtonElement>(null);
   const userPaused = manualPause ?? reducedMotion;
-  const paused = userPaused || hidden || holding || !!videoSlide;
+  const paused = userPaused || hidden || holding || !!exportSlide;
   const [elapsed, setElapsed] = useState(0);
   const holdTimer = useRef<number | null>(null);
   const held = useRef(false);
@@ -112,6 +109,7 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCar
   const soundOn = audioEnabled && !audioBlocked;
   const soundAction = audioFailed ? "Tentar ligar o som" : soundOn ? "Desligar som" : "Ativar som";
   const pauseAction = userPaused ? "Continuar" : "Pausar";
+  const exportingMeme = Boolean(exportSlide?.audio);
 
   const setMusicVolume = useCallback((volume: number) => {
     if (musicGain.current) {
@@ -195,12 +193,11 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCar
     setManualPause(!userPaused);
   }, [userPaused, audioEnabled, hidden, playAudio]);
 
-  // A trilha toca em loop o story inteiro, inclusive na tela final. Só para quando a pessoa
-  // desliga o som ou sai da aba (e volta sozinha quando ela retorna).
+  // A trilha fica em pausa enquanto a prévia do meme pode reproduzir o próprio áudio.
   useEffect(() => {
-    if (!audioEnabled || hidden || (manualPause === null && prefersReducedMotion())) audioRef.current?.pause();
+    if (!audioEnabled || hidden || exportingMeme || (manualPause === null && prefersReducedMotion())) audioRef.current?.pause();
     else if (!audioBlocked) playAudio();
-  }, [audioEnabled, audioBlocked, hidden, manualPause, playAudio]);
+  }, [audioEnabled, audioBlocked, hidden, exportingMeme, manualPause, playAudio]);
 
   useEffect(() => {
     const clip = memeAudioRef.current;
@@ -270,7 +267,7 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCar
   // Teclado e aba escondida.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (videoSlide) return;
+      if (exportSlide) return;
       if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && audioEnabled && audioBlocked) playAudio();
       if (e.key === "ArrowRight") go(1);
       else if (e.key === "ArrowLeft") go(-1);
@@ -289,7 +286,7 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCar
     window.addEventListener("keydown", onKey);
     document.addEventListener("visibilitychange", onVis);
     return () => { window.removeEventListener("keydown", onKey); document.removeEventListener("visibilitychange", onVis); };
-  }, [go, duration, togglePause, audioEnabled, audioBlocked, playAudio, videoSlide]);
+  }, [go, duration, togglePause, audioEnabled, audioBlocked, playAudio, exportSlide]);
 
   // Segurar pausa; soltar retoma. Um toque rápido navega.
   useEffect(() => () => { if (holdTimer.current !== null) clearTimeout(holdTimer.current); }, []);
@@ -387,14 +384,14 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCar
                   )}
                 </svg>
               </button>
-              {!sharing && videoSupported && (
+              {!sharing && (
                 <button
-                  ref={videoButton}
+                  ref={exportButton}
                   type="button"
                   className={s.control}
-                  onClick={() => setVideoSlide(slide)}
-                  aria-label="Compartilhar esta tela em vídeo"
-                  title="Compartilhar esta tela em vídeo"
+                  onClick={() => setExportSlide(slide)}
+                  aria-label={memeAudio ? "Compartilhar meme em vídeo" : "Compartilhar esta tela como imagem"}
+                  title={memeAudio ? "Compartilhar meme em vídeo" : "Compartilhar esta tela como imagem"}
                 >
                   <svg className={s.controlIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5" />
@@ -426,15 +423,16 @@ export function StoryPlayer({ stats, palette, timeZone, personalCard, initialCar
           </div>
         </div>
 
-        {videoSlide && (
-          <SlideVideo
+        {exportSlide && (
+          <SlideExport
             stats={stats}
-            slide={videoSlide}
+            slide={exportSlide}
             palette={palette}
             routeLogin={routeLogin}
+            endTime={exportSlide.duration ?? DEFAULT_DURATION}
             onClose={() => {
-              setVideoSlide(null);
-              videoButton.current?.focus();
+              setExportSlide(null);
+              exportButton.current?.focus();
             }}
           />
         )}
